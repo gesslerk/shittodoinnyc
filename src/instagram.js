@@ -28,6 +28,32 @@ export function parseHandles(md) {
   return handles;
 }
 
+const handleFromUrl = (u) => {
+  const m = String(u ?? "").match(/instagram\.com\/([A-Za-z0-9._]+)\/?(?:[?#].*)?$/);
+  return m ? m[1].toLowerCase() : null;
+};
+
+/**
+ * Which watched handles actually produced something. A scrape can "succeed" while a
+ * misspelled, renamed or private handle silently returns nothing, so every run reports
+ * the quiet ones. `items` are raw Apify rows (posts and error rows), `posts` the usable ones.
+ */
+export function coverage(handles, items, posts) {
+  const counts = new Map(handles.map((h) => [h.handle, 0]));
+  for (const p of posts) {
+    const key = counts.has(p.via) ? p.via : counts.has(String(p.account).toLowerCase()) ? String(p.account).toLowerCase() : null;
+    if (key) counts.set(key, counts.get(key) + 1);
+  }
+  const errors = {};
+  for (const it of items) {
+    if (!it?.error) continue;
+    const h = handleFromUrl(it.inputUrl ?? it.url) ?? String(it.username ?? "").toLowerCase();
+    if (h) errors[h] = String(it.errorDescription ?? it.error).slice(0, 160);
+  }
+  const silent = handles.map((h) => h.handle).filter((h) => !counts.get(h));
+  return { perHandle: Object.fromEntries(counts), silent, errors };
+}
+
 function normalizePost(item) {
   const shortCode = item.shortCode ?? item.shortcode ?? item.code ?? null;
   const url = item.url ?? (shortCode ? `https://www.instagram.com/p/${shortCode}/` : null);
@@ -37,7 +63,8 @@ function normalizePost(item) {
   else if (typeof tsRaw === "string" && !Number.isNaN(Date.parse(tsRaw))) timestamp = new Date(tsRaw).toISOString();
   const account = item.ownerUsername ?? item.username ?? item.owner?.username ?? (item.inputUrl ? item.inputUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/\/.*$/, "") : "unknown");
   const caption = stripLoneSurrogates(String(item.caption ?? item.text ?? item.title ?? "")).replace(/\s+/g, " ").trim();
-  return { account, url, timestamp, caption, location: item.locationName ?? item.location?.name ?? null, type: item.type ?? item.productType ?? null };
+  const via = handleFromUrl(item.inputUrl);
+  return { account, via, url, timestamp, caption, location: item.locationName ?? item.location?.name ?? null, type: item.type ?? item.productType ?? null };
 }
 
 async function apify(path, { token, method = "GET", body } = {}) {
@@ -52,12 +79,12 @@ async function apify(path, { token, method = "GET", body } = {}) {
 }
 
 /**
- * Returns { posts, ok, error, accounts }. Never throws: an Instagram failure must not
+ * Returns { posts, ok, error, accounts, silent, errors, perHandle }. Never throws: an Instagram failure must not
  * stop the rest of the email, so problems are reported and the lane falls back to search.
  */
 export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs = 10000 }) {
   const handles = parseHandles(profile.instagram ?? "");
-  const base = { posts: [], ok: false, error: null, accounts: handles.length };
+  const base = { posts: [], ok: false, error: null, accounts: handles.length, silent: [], errors: {}, perHandle: {} };
   if (!cfg.apify.token) return { ...base, error: "APIFY_TOKEN not set; Instagram lane will rely on search only" };
   if (!handles.length) return { ...base, error: "profile/instagram.md lists no handles" };
 
@@ -94,11 +121,14 @@ export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs
       if (page.length < 1000) break;
     }
     const posts = items
+      .filter((it) => !it?.error)
       .map(normalizePost)
       .filter((p) => p.url && p.caption)
       .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
     log.info(`[instagram] ${posts.length} posts from ${new Set(posts.map((p) => p.account)).size} accounts in ${Math.round((Date.now() - started) / 1000)}s`);
-    return { ...base, posts, ok: true };
+    const cov = coverage(handles, items, posts);
+    if (cov.silent.length) log.warn(`[instagram] no posts from ${cov.silent.length} of ${handles.length} watched handles: ${cov.silent.map((h) => `@${h}${cov.errors[h] ? ` (${cov.errors[h]})` : ""}`).join(", ")}`);
+    return { ...base, posts, ok: true, ...cov, rawItems: items.length, rawKeys: Object.keys(items[0] ?? {}) };
   } catch (err) {
     log.warn(`[instagram] ${err.message}`);
     return { ...base, error: err.message };
@@ -112,7 +142,8 @@ export function formatPostsForPrompt(posts, { maxCaption = 700 } = {}) {
       const when = p.timestamp ? p.timestamp.slice(0, 10) : "date unknown";
       const chars = Array.from(p.caption); // code points, so an emoji is never split in half
       const cap = chars.length > maxCaption ? `${chars.slice(0, maxCaption).join("")}…` : p.caption;
-      return `@${p.account} · posted ${when}${p.location ? ` · ${p.location}` : ""} · ${p.url}\n${cap}`;
+      const via = p.via && p.via !== String(p.account).toLowerCase() ? ` (on @${p.via}'s page)` : "";
+      return `@${p.account}${via} · posted ${when}${p.location ? ` · ${p.location}` : ""} · ${p.url}\n${cap}`;
     })
     .join("\n\n");
 }

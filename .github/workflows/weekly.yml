@@ -17,16 +17,36 @@ on:
         description: "Comma-separated subset of research lanes (blank = all)"
         type: string
         default: ""
+      instagram_check:
+        description: "Only test the Instagram scrape: per-handle post counts, no email, no Claude calls"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
-concurrency:
-  group: weekly-email
-  cancel-in-progress: false
-
 jobs:
+  instagram-check:
+    if: github.event.inputs.instagram_check == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Scrape and report per handle
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: node scripts/check-instagram.js
+
   send:
+    if: github.event.inputs.instagram_check != 'true'
+    concurrency:
+      group: weekly-email
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

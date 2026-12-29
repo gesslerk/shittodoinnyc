@@ -155,7 +155,7 @@ async function main() {
       candidates,
       laneReports: research.laneReports,
       dropped: research.dropped,
-      instagram: { ok: instagram.ok, error: instagram.error, posts: instagram.posts.length, accounts: instagram.accounts },
+      instagram: { ok: instagram.ok, error: instagram.error, posts: instagram.posts.length, accounts: instagram.accounts, silent: instagram.silent, errors: instagram.errors },
       verification: Object.fromEntries(verification),
       corrections: changes,
     },
