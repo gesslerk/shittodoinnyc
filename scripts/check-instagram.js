@@ -11,6 +11,16 @@ import { fetchInstagramPosts, parseHandles } from "../src/instagram.js";
 const cfg = loadConfig();
 const profile = loadProfile();
 const handles = parseHandles(profile.instagram ?? "");
+const auth = { headers: { Authorization: `Bearer ${cfg.apify.token}` } };
+// Free and instant: how much of the month's Apify allowance is left. A scrape that starts
+// with too little left is cut short and still reports success.
+try {
+  const lim = (await fetch("https://api.apify.com/v2/users/me/limits", auth).then((x) => x.json()))?.data;
+  console.log(`Apify month ${lim?.monthlyUsageCycle?.startAt?.slice(0, 10)} to ${lim?.monthlyUsageCycle?.endAt?.slice(0, 10)}: used $${lim?.current?.monthlyUsageUsd?.toFixed?.(2)} of $${lim?.limits?.maxMonthlyUsageUsd}`);
+  if (process.env.LIMITS_ONLY) process.exit(0);
+} catch (e) {
+  console.log(`could not read Apify account limits: ${e.message}`);
+}
 const r = await fetchInstagramPosts({ cfg, profile });
 if (!r.ok) {
   console.error(`FAILED: ${r.error}`);
@@ -43,15 +53,13 @@ const d = r.runInfo ?? {};
 console.log(`\nApify run ${r.runId}: ${d.status} · "${r.statusMessage ?? ""}" · exit ${d.exitCode ?? "?"} · ${d.stats?.runTimeSecs ?? "?"}s · usage $${d.usageTotalUsd ?? "?"}`);
 for (const k of ["chargedEventCounts", "pricingInfo", "options", "usageUsd"]) if (d[k]) console.log(`${k}: ${JSON.stringify(d[k]).slice(0, 600)}`);
 try {
-  const res = await fetch(`https://api.apify.com/v2/actor-runs/${r.runId}/log`, { headers: { Authorization: `Bearer ${cfg.apify.token}` } });
+  const res = await fetch(`https://api.apify.com/v2/actor-runs/${r.runId}/log`, auth);
   const lines = (await res.text()).split("\n");
   const interesting = lines.filter((l) => /WARN|ERROR|limit|block|charge|budget|retry|skip|proxy|login/i.test(l));
   console.log(`\nApify log: ${lines.length} lines, ${interesting.length} warnings or limits. First 40 of those, then the last 25 lines:`);
   console.log(interesting.slice(0, 40).map((l) => l.slice(0, 300)).join("\n"));
   console.log("...");
   console.log(lines.slice(-25).map((l) => l.slice(0, 300)).join("\n"));
-  const lim = await fetch("https://api.apify.com/v2/users/me/limits", { headers: { Authorization: `Bearer ${cfg.apify.token}` } }).then((x) => x.json());
-  console.log(`\naccount limits: ${JSON.stringify({ limits: lim?.data?.limits, current: lim?.data?.current, cycle: lim?.data?.monthlyUsageCycle }).slice(0, 900)}`);
 } catch (e) {
   console.log(`could not read the Apify log: ${e.message}`);
 }

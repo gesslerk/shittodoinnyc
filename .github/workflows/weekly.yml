@@ -18,7 +18,7 @@ on:
         type: string
         default: ""
       instagram_check:
-        description: "Only test the Instagram scrape: per-handle post counts, no email, no Claude calls"
+        description: "Only test the Instagram scrape: per-handle post counts, no email, no Claude calls (with dry_run: just show the Apify allowance, costs nothing)"
         type: boolean
         default: false
 
@@ -40,6 +40,7 @@ jobs:
       - name: Scrape and report per handle
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          LIMITS_ONLY: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
         run: node scripts/check-instagram.js
 
   send:
