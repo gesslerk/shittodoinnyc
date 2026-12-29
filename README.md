@@ -6,7 +6,7 @@ The reader profile lives in [`profile/`](profile/). Everything else is plumbing.
 
 ## What arrives
 
-Five to seven picks for the coming Thursday to Sunday, each with the when, where, price, why it fits *you*, a heads-up, a link, and a copy-paste invite text. Then a **Book now** radar for the next six weeks, one or two **Anytime** places, and one **With the kid** weekend daytime pick. Bauhaus layout: blue circle for the guys, red square for date night, yellow triangle for family.
+Five to seven picks for the coming Thursday to Sunday, each with the when, where, price, why it fits *you*, a heads-up, a link, and a copy-paste invite text. Then a **Book now** radar for the next six weeks, with up to two slots for strong matches going on sale as much as a year out, one or two **Anytime** places, and one **With the kid** weekend daytime pick. Bauhaus layout: blue circle for the guys, red square for date night, yellow triangle for family.
 
 ## How it works
 
@@ -16,8 +16,8 @@ Monday 06:00 New York
   ├─ 0. Instagram (optional)  Apify pulls the last 14 days of posts from profile/instagram.md,
   │                            in parallel with the web lanes; only the Instagram lane waits for it
   │
-  ├─ 1. Research               7 parallel Claude calls, one per lane, each with web search + web fetch
-  │      music · food · culture · names · body · scenes · instagram
+  ├─ 1. Research               8 parallel Claude calls, one per lane, each with web search + web fetch
+  │      music · food · culture · names · onsale · body · scenes · instagram
   │      Every lane gets the repeat ledger (which rooms and formats the last eight issues
   │      already used) and its own notes from last week (what it ran out of budget before
   │      covering), so it starts from the gaps instead of the same venue calendars
@@ -116,6 +116,8 @@ Everything the engine knows about you is in `profile/`:
 Edit, commit, push. The next Monday uses it. `checklist.md` and `feedback.md` are the fastest levers: ticks and notes there outrank the prose profile.
 
 The `names` lane hunts by person rather than by venue: a comedian working out an hour at the Bell House, a musician's side project at Baby's, an author at Greenlight, a director at a Q&A. It exists because Fred Armisen played a club-sized room and the venue-first lanes never saw it. The fights lane was cut in November 2026 after it kept padding the radar; a huge card at the Garden and the Knicks playoffs live inside the names lane now. Sources whose note says "search only" (Dice, Knockdown, Eater, Resy, Tock, the Garden's calendar) are searched by domain instead of fetched, because they block or hide their pages from the fetcher and used to eat the fetch budget every week.
+
+The `onsale` lane reads big-room calendars months ahead through JamBase's venue pages, because the venues' own sites load empty for the fetcher. It exists because Jersey at Webster Hall went on sale five months out, past the six-week radar, and because Tim Dillon at the Beacon was inside the radar and no lane opened that calendar. Events past the radar window survive the filter only when a lane marks them `advance`, and code caps them at two radar slots per issue.
 
 Lane briefs and search hints live in `src/lanes.js` if you want to change what a lane hunts for.
 

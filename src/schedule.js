@@ -52,6 +52,11 @@ export function formatShort(iso) {
   const d = fromISO(iso);
   return `${WEEKDAYS[d.getUTCDay()]} ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
+/** "Thu Mar 25", plus the year when the date falls in a different one from `todayIso`. */
+export function formatShortFrom(iso, todayIso) {
+  const year = iso.slice(0, 4);
+  return todayIso && todayIso.slice(0, 4) !== year ? `${formatShort(iso)}, ${year}` : formatShort(iso);
+}
 export function formatLong(iso) {
   const d = fromISO(iso);
   return `${MONTHS_LONG[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
@@ -64,6 +69,9 @@ export function weekdayOf(iso) {
  * The email covers "this window" (today through the coming Sunday, at least four
  * days long so a Saturday test run still has something to look at) and a
  * "radar window" (the six weeks after that, for things that need booking now).
+ * The "on-sale window" runs from there to a year out. Only strong matches whose tickets
+ * are on sale or about to be may come from it: Jersey at Webster Hall went on sale five
+ * months ahead, and a six-week horizon threw it away.
  */
 export function computeWindows(now = new Date(), timeZone = TZ) {
   const today = nyParts(now, timeZone).isoDate;
@@ -73,6 +81,8 @@ export function computeWindows(now = new Date(), timeZone = TZ) {
 
   const thisWindow = { start: today, end: toISO(sunday) };
   const radar = { start: toISO(addDays(sunday, 1)), end: toISO(addDays(sunday, 42)) };
+
+  const onSale = { start: toISO(addDays(sunday, 43)), end: toISO(addDays(t, 365)) };
 
   const days = [];
   for (let d = t; d <= sunday; d = addDays(d, 1)) days.push(`${formatShort(toISO(d))} (${toISO(d)})`);
@@ -85,6 +95,7 @@ export function computeWindows(now = new Date(), timeZone = TZ) {
     todayLabel: formatLong(today),
     thisWindow,
     radar,
+    onSale,
     days,
     months: [...monthsInPlay],
     weekOfLabel: `Week of ${MONTHS[t.getUTCMonth()]} ${t.getUTCDate()}, ${t.getUTCFullYear()}`,

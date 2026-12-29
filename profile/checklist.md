@@ -50,7 +50,7 @@ Netflix-style. Real names, not categories. Tick what is cool, skip what is not, 
 - [ ] 39. Matt Rife (boundary test)
 - [x] 40. Stavros Halkias (Astoria, Cum Town alum)
 - [ ] 41. Nick Mullen and the Adam Friedland Show live
-- [ ] 42. Tim Dillon
+- [x] 42. Tim Dillon (ticked Dec 2026: would buy a ticket)
 - [ ] 43. Anthony Jeselnik
 - [ ] 44. Jim Gaffigan
 - [x] 45. Sebastian Maniscalco (boundary test: arena, Italian-American family stuff)
@@ -525,9 +525,24 @@ Netflix-style. Real names, not categories. Tick what is cool, skip what is not, 
 - [ ] 482. Company XIV every run
 - [ ] 483. Anything that starts after midnight on a Thursday
 
+## Q. Added from his answers, December 2026
+- [x] 484. Jersey (live electronic act, Webster Hall Mar 25 2027; he already has tickets, so find more like this and never send this show)
+- [x] 485. Tim Heidecker solo, and anything Tim and Eric
+- [x] 486. Armin van Buuren
+- [x] 487. Daytime sets by a big trance or melodic name (Markus Schulz on the Superior Ingredients roof was a good pick)
+- [x] 488. The Office cast doing comedy, music or a play
+- [x] 489. Podcast-famous comedians in the Stavros Halkias and Tim Dillon register
+- [x] 490. Ferraris and Lamborghinis, seen and heard in person (meets, shows, dealership events)
+- [x] 491. Top Gear or Drive to Survive hosts and events
+- [x] 492. Explorers Club nights
+- [x] 493. Mountaineering and climbing he does himself (clinics, gym events, ice climbing)
+- [x] 494. Energy, commodities and geopolitics in any form: famous names, traders and operators, mixers with drinks
+- [x] 495. Infrastructure tours (ports, power plants, tunnels, the Navy Yard)
+- [x] 496. Courtroom drama on stage and trial lawyers telling war stories (he loves The Lincoln Lawyer)
+
 ## Open questions (answer in chat)
 1. The Fred Armisen show: where did you hear about it, which room, did you go? Instagram -- yes I went
-2. Five names not on this list you would see in a 300-seat room. Stavros Heliakis (comedian), Tim and Eric
+2. Five names not on this list you would see in a 300-seat room. Stavros Halkias (comedian), Tim and Eric
 3. Three things you went to in the last six months that this email did not send you to. I really like Ferraris and Lamborghini, I'm interested in mountaineering, I like Muay Thai, I love foreign policy, I really like energy politics, I really like commodities and geopolitical discussions, especially about physical infrastructure
 4. Which of the eight issues' picks did you actually go to, and which were filler?
 5. Which newsletters, accounts or group chats feed your plans today? 

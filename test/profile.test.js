@@ -23,7 +23,7 @@ test("the real profile loads and has every lane's sources", () => {
   const p = loadProfile();
   assert.ok(p.konrad.length > 2000);
   assert.ok(p.music.length > 1000);
-  for (const lane of ["music", "food", "culture", "names", "body", "scenes"]) assert.ok(p.sources[lane]?.length > 3, `sources for ${lane}`);
+  for (const lane of ["music", "food", "culture", "names", "onsale", "body", "scenes"]) assert.ok(p.sources[lane]?.length > 3, `sources for ${lane}`);
   assert.equal(p.sources.fights, undefined, "the fights lane was cut in Nov 2026");
   assert.equal(typeof p.checklist, "string");
 });

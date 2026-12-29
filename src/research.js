@@ -10,7 +10,7 @@ You have web_search and web_fetch. Use them aggressively:
 - The trusted sources are a floor, not the job. Fetch only as many of them as the lane message allows, choosing the ones most likely to carry something new, then spend most of your searches on what they do not carry: specific names, formats and neighborhoods, the things that never make a venue calendar. Fetch the organizer page for anything promising so you can read the real date, time, venue and price.
 - After eight issues the reader's complaint is that the email got predictable. The rooms and formats he has been sent lately are listed in the lane message; look past them. The find he wants most is the one he would not have made by reading a venue calendar himself: a name he knows in a room he does not expect, a format he has never been sent.
 - Mark confidence honestly. "verified" only when you read the organizer's or ticketing page and the details match. Never mark a search snippet as verified.
-- Only report events inside the date windows you are given, or undated "anytime" places. Anything already past is worthless.
+- Only report events inside the date windows you are given, or undated "anytime" places. Anything already past is worthless. The ON-SALE WINDOW is the far one: an event there needs advance=true, and only a strong match to his taste with tickets on sale or about to be earns it.
 - Never invent an event, a date, a price or a URL. If you cannot find a real page, leave the item out.
 - The url field must be the specific event or ticketing page, not a homepage, whenever one exists.
 - Quality over volume. Twelve real, verified, well-matched candidates beat forty maybes. But do not stop early if there is more to find; use your search and fetch budget.
@@ -69,6 +69,7 @@ export function buildLaneUser({ lane, sources, windows, calendarExcerpt, feedbac
     `Today is ${windows.todayLabel} (${windows.today}), New York time.`,
     `THIS WINDOW (the main picks): ${windows.thisWindow.start} through ${windows.thisWindow.end}. Days: ${windows.days.join(", ")}.`,
     `RADAR WINDOW (things that need booking now): ${windows.radar.start} through ${windows.radar.end}.`,
+    ...(windows.onSale ? [`ON-SALE WINDOW (strong taste matches only, tickets on sale now or soon; set advance=true): ${windows.onSale.start} through ${windows.onSale.end}.`] : []),
     "Set start_date and end_date as YYYY-MM-DD. Undated places get anytime=true and null dates.",
     "",
     "# SEASON NOTES FROM HIS ANNUAL CALENDAR",
@@ -102,6 +103,7 @@ export function filterCandidates(raw, windows) {
   const dropped = [];
   const today = fromISO(windows.today);
   const radarEnd = fromISO(windows.radar.end);
+  const onSaleEnd = windows.onSale ? fromISO(windows.onSale.end) : radarEnd;
   for (const c of raw) {
     if (!c || typeof c !== "object") continue;
     const reasons = [];
@@ -114,7 +116,8 @@ export function filterCandidates(raw, windows) {
       const first = c.start_date && isISODate(c.start_date) ? fromISO(c.start_date) : null;
       const last = c.end_date && isISODate(c.end_date) ? fromISO(c.end_date) : first;
       if (last && last < today) reasons.push("already happened");
-      if (first && first > radarEnd) reasons.push("beyond radar window");
+      if (first && first > onSaleEnd) reasons.push("beyond on-sale window");
+      else if (first && first > radarEnd && !c.advance) reasons.push("beyond radar window");
     }
     if (reasons.length) dropped.push({ title: c.title, url: c.url, lane: c.lane, reasons });
     else kept.push(c);

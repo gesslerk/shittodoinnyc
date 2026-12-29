@@ -57,7 +57,7 @@ export function buildVerifyUser(items, windows) {
     ].join("\n"),
   );
   return [
-    `Today is ${windows.today} (New York). The email covers ${windows.thisWindow.start} to ${windows.thisWindow.end}, with a radar section through ${windows.radar.end}.`,
+    `Today is ${windows.today} (New York). The email covers ${windows.thisWindow.start} to ${windows.thisWindow.end}, with a radar section through ${windows.radar.end}${windows.onSale ? `, plus a few advance on-sale items as late as ${windows.onSale.end}` : ""}.`,
     "",
     `Check these ${items.length} items:`,
     "",

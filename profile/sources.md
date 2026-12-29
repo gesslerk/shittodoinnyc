@@ -9,7 +9,7 @@ Mainstream listicle sources (Time Out, Secret NYC, the viral-list accounts) are 
 - Dice New York | https://dice.fm/browse/new-york | Where the small-room shows and day parties sell tickets; search only, Dice blocks the fetcher, use site:dice.fm
 - Knockdown Center | https://knockdown.center/upcoming/ | Maspeth warehouse; the big melodic house and techno bookings; search only, the page will not load for the fetcher, use RA, Dice and Bandsintown
 - Avant Gardner and Brooklyn Mirage | https://www.avant-gardner.com/events | The largest electronic venue in Brooklyn; check whether the Mirage is open this season; search only, the events page serves a stale cached calendar
-- Brooklyn Steel | https://www.bowerypresents.com/venues/brooklyn-steel | Mid-size room for touring electronic and hip-hop acts
+- Brooklyn Steel | https://www.jambase.com/venue/brooklyn-steel | Mid-size room for touring electronic and hip-hop acts
 - Brooklyn Paramount | https://www.brooklynparamount.com/events | Downtown Brooklyn theater; walking distance from Fort Greene
 - Elsewhere | https://www.elsewherebrooklyn.com/events | Bushwick multi-room club with a rooftop; melodic and Afrobeats nights
 - Nowadays | https://nowadays.nyc/ | Ridgewood club and yard; the serious dance-music room, and daytime parties
@@ -91,7 +91,7 @@ Mainstream listicle sources (Time Out, Secret NYC, the viral-list accounts) are 
 - Bike New York | https://www.bike.nyc/events/ | Organized rides
 - Transportation Alternatives | https://transalt.org/events | Group rides and bike events
 - New York Road Runners | https://www.nyrr.org/run/races | Races, not run clubs
-- Classic Car Club Manhattan | https://classiccarclubmanhattan.com/ | Car-culture events on the Hudson
+- Classic Car Club Manhattan | https://classiccarclubmanhattan.com/ | Car-culture events; search only, the events page lists no dates
 - Union Garage | https://www.uniongaragenyc.com/ | Brooklyn motorcycle shop that hosts events
 - Jane Motorcycles | https://www.janemotorcycles.com/ | Williamsburg motorcycle shop and cafe with events
 
@@ -105,6 +105,7 @@ Mainstream listicle sources (Time Out, Secret NYC, the viral-list accounts) are 
 - Center for Jewish History | https://www.cjh.org/ | Talks and performances
 - National Yiddish Theatre Folksbiene | https://nytf.org/ | Yiddish theater and music
 - Barbès | https://www.barbesbrooklyn.com/ | Park Slope bar; klezmer and world music in a tiny room
+- Explorers Club | https://www.explorers.org/calendar-of-events/ | Upper East Side townhouse; expedition lectures, some with public tickets
 - Council on Foreign Relations events | https://www.cfr.org/events | Geopolitics; check which events are open to the public
 - Columbia Center on Global Energy Policy | https://www.energypolicy.columbia.edu/events/ | Energy markets talks
 - Asia Society New York | https://asiasociety.org/new-york/events | International affairs programming
@@ -115,10 +116,23 @@ Mainstream listicle sources (Time Out, Secret NYC, the viral-list accounts) are 
 - Governors Island | https://www.govisland.com/ | Ferry day with the family
 - Brooklyn Children's Museum | https://www.brooklynkids.org/ | Weekend events for the 1-year-old
 
+## onsale
+- Webster Hall (JamBase) | https://www.jambase.com/venue/webster-hall | 1,500-cap East Village room; where Jersey was hiding; full list of booked dates, months out
+- Brooklyn Steel (JamBase) | https://www.jambase.com/venue/brooklyn-steel | 1,800-cap East Williamsburg; touring electronic and hip-hop; full list of booked dates, months out
+- Terminal 5 (JamBase) | https://www.jambase.com/venue/terminal-5 | 3,000-cap Hell's Kitchen; big touring acts; full list of booked dates, months out
+- Beacon Theatre (JamBase) | https://www.jambase.com/venue/beacon-theatre | 2,900 seats on Broadway; where the big comedians play, Tim Dillon included; full list of booked dates, months out
+- Brooklyn Paramount (JamBase) | https://www.jambase.com/venue/brooklyn-paramount | Downtown Brooklyn, walking distance from Fort Greene; full list of booked dates, months out
+- Irving Plaza (JamBase) | https://www.jambase.com/venue/irving-plaza | 1,000-cap Union Square; full list of booked dates, months out
+- Knockdown Center (JamBase) | https://www.jambase.com/venue/knockdown-center | Maspeth; ticked names and live acts only, he reads this calendar himself; full list of booked dates, months out
+- Kings Theatre (JamBase) | https://www.jambase.com/venue/kings-theatre | Flatbush movie palace; comedy tours and big shows; full list of booked dates, months out
+- Bowery Ballroom (JamBase) | https://www.jambase.com/venue/bowery-ballroom | 575-cap; names playing small on purpose; full list of booked dates, months out
+- Warsaw (JamBase) | https://www.jambase.com/venue/warsaw | 1,000-cap Greenpoint; full list of booked dates, months out
+- Gramercy Theatre (JamBase) | https://www.jambase.com/venue/the-gramercy-theatre | 600-cap; comedy and touring acts; full list of booked dates, months out
+
 ## names
 - Brooklyn Vegan | https://www.brooklynvegan.com/ | Lists every show and comedy date in the city, announced early; search "site:brooklynvegan.com <name>"
 - Brooklyn Vegan comedy | https://www.brooklynvegan.com/tag/comedy/ | Their comedy announcements, the single best page for a name in a small room
-- Bowery Presents | https://www.bowerypresents.com/ | Bowery Ballroom, Music Hall of Williamsburg, Brooklyn Steel, Webster Hall and the rest of the family, one calendar
+- Bowery Presents | https://www.bowerypresents.com/ | Bowery Ballroom, Music Hall of Williamsburg, Brooklyn Steel, Webster Hall and the rest of the family; search only, the calendar loads empty for the fetcher (the onsale lane reads these rooms on JamBase)
 - Oh My Rockness | https://www.ohmyrockness.com/ | Indie-room listings by date
 - Songkick New York | https://www.songkick.com/metro-areas/7644-us-new-york | Touring names by date
 - JamBase New York | https://www.jambase.com/shows/us/ny/new-york | Another cross-check for names; search only, prefer the organizer page

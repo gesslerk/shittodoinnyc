@@ -73,7 +73,7 @@ Priorities, in order:
 2. Small-room stand-up and secret shows: Don't Tell Comedy secret-location shows, Union Hall, Littlefield, the Bell House, Brooklyn Comedy Collective, the Tiny Cupboard, Caveat, Brooklyn Art Haus, bar back rooms, apartment shows. A name he would recognize working out an hour in one of these rooms is the best pick of the week; say how big the room is.
 3. Weird variety and immersive: burlesque, magic, live wrestling shows, immersive theater, oddball cabaret, costume screenings (Rocky Horror with a shadow cast, themed movie nights at Nitehawk, Alamo, Kings Theatre), drag shows with a real crowd.
 4. Big spectacle for date nights, a few times a year: New York City Ballet, ABT, Lincoln Center, Carnegie Hall, BAM's headline programming, Brooklyn Botanic Garden's light show. The Nutcracker at Lincoln Center is his favorite night in the city; flag its on-sale and run dates in season.
-5. His front yard, which the email has barely used: BAM, BRIC, Theatre for a New Audience, Irondale, Mark Morris and Green-Wood Cemetery's night programs, plus St. Ann's Warehouse, Pioneer Works, Roulette and JACK. Ambitious theater, dance and performance in those rooms, not the generic kind.
+5. His front yard, which the email has barely used: BAM, BRIC, Theatre for a New Audience, Irondale, Mark Morris and Green-Wood Cemetery's night programs, plus St. Ann's Warehouse, Pioneer Works, Roulette and JACK. Something fun or gripping in those rooms, not merely respectable: he says picks miss when they are too artsy or niche. He loves The Lincoln Lawyer for the courtroom, so a good trial drama on stage is a yes.
 6. Museum nights that are actually parties (Brooklyn Museum First Saturday) and art openings with a crowd.
 
 Rules: fame is the draw and the room is the bonus. A comedian he ticked in his checklist is worth flagging at any room size; an unticked famous comedian is worth it in a small room; the Bell House always beats Barclays for the same person. No generic Broadway, nothing that reads as a tourist attraction. Under 200 seats is the sweet spot for comedy and variety. Do not hand in the same room two weeks running when another room has something as good.`,
@@ -102,7 +102,7 @@ Rules: fame is the draw and the room is the bonus. A comedian he ticked in his c
     brief: `Find named people doing one-off or short-run New York dates: the famous person in a small room. Fred Armisen played a club-sized room in the city and the email never said so, because every other lane hunts by venue and category and nobody was hunting by person. This lane exists so that never happens again.
 
 Priorities, in order:
-1. Comedians, famous or cult, in rooms under about 1,500 seats: a name working out a new hour at Union Hall, the Bell House, Littlefield, Music Hall of Williamsburg, Bowery Ballroom, Brooklyn Steel, Warsaw, Town Hall, (le) poisson rouge, Joe's Pub, Caveat, Brooklyn Art Haus; the Comedy Cellar and Stand drop-in lineups when a real name is on them; surprise sets, "comedy for musicians" style one-offs, live podcast tapings, roasts, storytelling shows with a name on the bill. The SNL, Portlandia, Documentary Now, I Think You Should Leave, Nathan For You, Tim and Eric and Adult Swim orbit is exactly his register.
+1. Comedians, famous or cult, in rooms under about 1,500 seats: a name working out a new hour at Union Hall, the Bell House, Littlefield, Music Hall of Williamsburg, Bowery Ballroom, Brooklyn Steel, Warsaw, Town Hall, (le) poisson rouge, Joe's Pub, Caveat, Brooklyn Art Haus; the Comedy Cellar and Stand drop-in lineups when a real name is on them; surprise sets, "comedy for musicians" style one-offs, live podcast tapings, roasts, storytelling shows with a name on the bill. The SNL, Portlandia, Documentary Now, I Think You Should Leave, Nathan For You, Tim and Eric and Adult Swim orbit is exactly his register, and so are podcast-famous stand-ups like Stavros Halkias and Tim Dillon. He loves The Office: any cast member doing comedy, music or a play in the city is a candidate.
 2. Musicians doing something intimate or off-format: a side project, a solo or acoustic one-off, an album listening party, a record-store set, a residency in a small room, a legend at Barbès or Jalopy, any Tier 1 or Tier 2 artist from the music profile in a room far smaller than they could fill.
 3. People in conversation: authors, directors, journalists, historians, athletes and fighters, chefs, founders, diplomats, traders, at Greenlight Bookstore (his neighborhood store), BRIC, BAM, the Strand, Books Are Magic, Symphony Space, 92NY, the Public, Pioneer Works, Caveat, Deutsches Haus, the New York Public Library, Town Hall. Only when the person is a genuine draw for him: international relations, energy and commodities, military history and combat sports, cars, German and Berlin culture, Jewish history, music, comedy, food.
 4. Film with the person in the room: premieres, previews and repertory screenings with a director, writer or star Q&A at BAM Rose Cinemas, Metrograph, Film Forum, IFC Center, Film at Lincoln Center, Museum of the Moving Image, Nitehawk, Anthology, Japan Society, Goethe-Institut. Festivals when a name is attached (DOC NYC, NYFF, the German film series, the Jewish film festival).
@@ -133,6 +133,33 @@ Rules: fame is the draw and the room is the bonus. His checklist ticks (in your 
     maxFetches: 14,
   },
   {
+    id: "onsale",
+    name: "Just announced and on sale",
+    brief: `Read the big-room calendars months ahead and catch what he would buy the day it goes on sale. Two misses built this lane. Jersey, a live electronic act he found through an Instagram clip, went on sale for Webster Hall five months out, past the old six-week horizon. Tim Dillon had a night at the Beacon inside the radar window and no lane ever opened that calendar.
+
+How to work:
+1. Fetch the JamBase venue pages in the trusted sources. Each is one plain list of everything booked at that room for the next six to twelve months. The venues' own sites load empty for the fetcher, so do not spend fetches on them.
+2. Read each list top to bottom against his profile and ticks: comedians of stature, headliners from his music lanes, live electronic acts, German acts, casts and hosts of the shows he loves.
+3. A bare name tells you nothing, and "Jersey" on a list looks like nothing. Pick the unfamiliar names most likely to be his (dance and electronic, live-band electronic, acts big enough to fill 1,000 or more on a first US tour) and search what they are before passing over them. Do this for at least six names a week.
+4. Then search for tours announced in the last two weeks with a New York date, by genre and by name.
+
+Report events in the RADAR WINDOW normally. For the ON-SALE WINDOW set advance=true, and only for a strong match: a name he ticked, the same stature and flavor as one, or a live act that squarely hits his core music. Put the on-sale date and ticket status in the summary. Confirm the date on a second page (Live Nation, AXS, Ticketmaster, the act's own tour page) before calling it verified. Five right names beat twenty maybes; leave out indie, folk and jam acts he has never shown interest in.`,
+    hints: [
+      "just announced North American tour New York electronic live",
+      "live electronic band first US tour New York",
+      "techno live band tour New York Webster Hall OR 'Brooklyn Steel' OR 'Terminal 5'",
+      "comedian adds New York date Beacon Theatre OR 'Radio City' OR 'Town Hall' OR 'Kings Theatre'",
+      "Tim Dillon OR Stavros Halkias OR Tim Heidecker New York tickets",
+      "Armin van Buuren OR deadmau5 OR Eric Prydz New York tickets on sale",
+      "Seeed OR Kalkbrenner OR 'Die Toten Hosen' North America tour",
+      "The Office cast member live New York comedy OR concert OR play",
+      "tickets on sale this Friday New York concert",
+      "presale this week New York Barclays OR 'Madison Square Garden' OR 'Brooklyn Paramount'",
+    ],
+    maxSearches: 20,
+    maxFetches: 20,
+  },
+  {
     id: "body",
     name: "Sauna, water, bikes and cars",
     brief: `Find the physical, do-something stuff.
@@ -141,8 +168,9 @@ Priorities, in order:
 1. Sauna and cold-plunge events and socials: Bathhouse, Othership, World Spa, Russian and Turkish Baths, QC NY, Brooklyn banyas, contrast-therapy events, sauna nights with DJs, guided plunges. A full bathhouse day with a friend is one of his favorite things.
 2. Pools and beaches: hotel pool day passes (the TWA Hotel pool is a favorite), rooftop pools, Governors Island, beach days at Jacob Riis and Rockaway in season, ferries with a destination.
 3. Bike rides: organized group rides, long waterfront rides, car-free street events, night rides. He rode from Lower Manhattan to the George Washington Bridge with friends and loved it.
-4. Races, bouldering events, open mats, pickup games with a real organizer. Not run clubs that are dating apps.
-5. Car and motorcycle culture: car meets, JDM and Japanese car culture nights (Daikoku NYC is his reference), Classic Car Club Manhattan events, cars-and-coffee that is not corny, motorcycle shop events at Union Garage and Jane Motorcycles, vintage rallies.
+4. Mountaineering he can do himself: climbing gym events, ice climbing and skills clinics, intro courses run in the city. Also races, bouldering events, open mats, pickup games with a real organizer. Not run clubs that are dating apps.
+5. Supercars, first among the cars: he loves Ferraris and Lamborghinis and wants to see and hear them in person. Supercar meets and rallies, dealership and brand open events, Ferrari club gatherings the public can attend, the New York Auto Show, vintage and concours shows. Top Gear or Drive to Survive hosts and events count too.
+6. The rest of car and motorcycle culture: car meets, JDM and Japanese car culture nights (Daikoku NYC is his reference), Classic Car Club Manhattan events, cars-and-coffee that is not corny, motorcycle shop events at Union Garage and Jane Motorcycles, vintage rallies.
 
 Rules: everything must be in the five boroughs or a short ferry or PATH ride away. Give the actual booking page and price.`,
     hints: [
@@ -155,6 +183,9 @@ Rules: everything must be in the five boroughs or a short ferry or PATH ride awa
       "Bike New York upcoming rides",
       "car meet New York this weekend",
       "Daikoku NYC car meet",
+      "Ferrari OR Lamborghini event New York this month",
+      "supercar meet OR rally New York OR Brooklyn",
+      "mountaineering OR ice climbing clinic New York City climbing gym",
       "JDM meet Brooklyn Queens",
       "Classic Car Club Manhattan events",
       "Union Garage OR Jane Motorcycles event",
@@ -170,7 +201,7 @@ Rules: everything must be in the five boroughs or a short ferry or PATH ride awa
 Priorities, in order:
 1. German culture and Berlin: Deutsches Haus, Goethe-Institut, the consulate's community events, German film, German music, Oktoberfest that is actually German, Christmas markets and St. Martin's lantern walks in season, German-language family events (he plays German children's songs for his kid).
 2. Jewish culture: cultural events, klezmer in a small room (Barbès), Yiddish theater, holiday programming, museum evenings, Jewish food events, the Hanukkah pop-up bar in season.
-3. Ideas: talks, debates and panels with genuinely high-caliber speakers on international relations, geopolitics, energy markets, oil and gas, LNG, metals, shipping and commodity trading. Council on Foreign Relations public events, Columbia's energy center, 92NY, Asia Society, Carnegie Council, Open to Debate, Economic Club style events. Only when the speaker is a real draw.
+3. Ideas: talks, debates and panels with genuinely high-caliber speakers on international relations, geopolitics, energy markets, oil and gas, LNG, metals, shipping and commodity trading. Council on Foreign Relations public events, Columbia's energy center, 92NY, Asia Society, Carnegie Council, Open to Debate, Economic Club style events. Only when the speaker is a real draw. He would show up for all four of these: famous names on stage, traders and operators who move oil, gas, metals or ships for a living, tours of physical infrastructure (ports, power plants, tunnels, the Navy Yard), and industry mixers with drinks. Explorers Club expedition lectures that sell public tickets belong here too, as do trial lawyers telling war stories.
 4. Creative-scene parties: open-studio parties, photo studio events, gallery openings that are actually parties, zine and design fairs.
 5. The family pick: one weekend daytime thing for him, his wife and their 1-year-old. Stroller or carrier friendly, done by mid-afternoon, and interesting to the adults. A lantern walk, a German or Jewish family event, a ferry ride with a destination, a small kids' concert in a real venue (Jalopy, Rock and Roll Playhouse), a farmers market with a reason, the botanic garden, a beach morning, a car meet where a toddler can look at engines. Find at least three family candidates.
 
@@ -185,6 +216,9 @@ Rules: cite the organizer's page. Skip anything that is a generic "things to do 
       "Council on Foreign Relations public event New York",
       "energy markets talk New York this month",
       "commodity trading event New York",
+      "energy OR shipping OR commodities networking drinks New York",
+      "infrastructure tour New York port OR power plant OR tunnel OR 'Navy Yard' tickets",
+      "Explorers Club public lecture New York",
       "open studios Brooklyn this weekend",
       "kids concert Brooklyn this weekend toddler",
       "family event Brooklyn Saturday toddler",
@@ -250,6 +284,7 @@ export const CANDIDATES_SCHEMA = {
           source_url: { type: "string", description: "Where you confirmed the details, if different from url" },
           summary: { type: "string", description: "Two or three factual sentences: who, what, where, what it costs" },
           fit: { type: "string", description: "One or two sentences on why this fits him specifically, referencing the profile" },
+          advance: { type: "boolean", description: "True only for a strong taste match dated in the ON-SALE WINDOW with tickets on sale now or soon. False for everything else." },
           confidence: {
             type: "string",
             enum: ["verified", "likely", "unverified"],
@@ -260,7 +295,7 @@ export const CANDIDATES_SCHEMA = {
         },
         required: [
           "title", "category", "start_date", "end_date", "time_text", "recurring", "anytime", "venue", "address", "neighborhood",
-          "borough", "price_text", "url", "source_url", "summary", "fit", "confidence", "who", "tags",
+          "borough", "price_text", "url", "source_url", "summary", "fit", "advance", "confidence", "who", "tags",
         ],
       },
     },

@@ -1,4 +1,4 @@
-import { formatShort, isISODate, weekdayOf } from "./schedule.js";
+import { formatShort, formatShortFrom, isISODate, weekdayOf } from "./schedule.js";
 
 /** "Shit To Do in NYC (Sep 15): <hook>". The curator supplies the hook; the date can't drift. */
 export function composeSubject(raw, windows) {
@@ -14,16 +14,16 @@ const UNVERIFIED_NOTE = "Could not re-check the listing page this morning. Confi
 const HAS_DATE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}\/\d{1,2}\b|\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i;
 
 /** "Thu Sep 17, doors 9pm" without ever repeating a date the time text already carries. */
-export function whenText(c) {
+export function whenText(c, today = null) {
   const time = String(c.time_text ?? "").trim();
   const date = c.start_date && isISODate(c.start_date) ? c.start_date : null;
   if (c.anytime || !date) return time || (c.recurring ? "Recurring" : "Anytime");
-  const range = c.end_date && isISODate(c.end_date) && c.end_date !== date ? ` to ${formatShort(c.end_date)}` : "";
+  const range = c.end_date && isISODate(c.end_date) && c.end_date !== date ? ` to ${formatShortFrom(c.end_date, today)}` : "";
   if (HAS_DATE.test(time)) return time;
-  return `${formatShort(date)}${range}${time ? `, ${time}` : ""}`;
+  return `${formatShortFrom(date, today)}${range}${time ? `, ${time}` : ""}`;
 }
 
-function hydrate(item, candidate, v) {
+function hydrate(item, candidate, v, today) {
   if (!candidate) return null;
   if (v?.status === "contradicted") return null;
   const headsUp = [item.heads_up, v?.status === "unverifiable" ? UNVERIFIED_NOTE : null, v?.status === "corrected" ? v.reader_note : null].filter(Boolean);
@@ -34,7 +34,7 @@ function hydrate(item, candidate, v) {
     title: candidate.title,
     category: candidate.category,
     who: item.who || candidate.who,
-    when: whenText(candidate),
+    when: whenText(candidate, today),
     date,
     weekday: date ? weekdayOf(date) : null,
     venue: candidate.venue,
@@ -64,7 +64,7 @@ export function assemble({ curated, candidates, verification = new Map(), window
   const take = (items, extra = {}) => {
     const out = [];
     for (const it of items) {
-      const h = hydrate({ ...it, ...extra }, byId.get(it.candidate_id), v(it.candidate_id));
+      const h = hydrate({ ...it, ...extra }, byId.get(it.candidate_id), v(it.candidate_id), windows.today);
       if (h && !used.has(h.id)) {
         out.push(h);
         used.add(h.id);

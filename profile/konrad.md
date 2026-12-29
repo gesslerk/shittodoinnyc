@@ -109,17 +109,22 @@ Places he already loves (do not recommend these as discoveries; do recommend spe
 
 ### Scenes and interests beyond nightlife
 
+- **Ferraris and Lamborghinis.** He loves them, and what he wants is to see and hear them in person: supercar meets, car shows, dealership events. Top Gear and Drive to Survive are in the same bucket.
+- **Mountaineering.** Explorers Club nights and things he does himself (clinics, climbing gym events, ice climbing), more than famous climbers on a stage or climbing films.
+- **Shows he loves.** The Office (cast members doing comedy, music or a play; not trivia nights) and The Lincoln Lawyer (the courtroom: trial dramas on stage, trial lawyers telling stories).
 - **Car and motorcycle culture.** He mentioned Daikoku NYC (JDM and car-meet culture) as the kind of deep scene he wants more of. Car meets, Japanese car culture nights, vintage rallies, motorcycle events, cars-and-coffee that isn't corny.
 - **Combat sports community** (see above).
 - **Jewish culture.** Jewish cultural events, food, music (klezmer in a small room is perfect), museums, holiday-themed pop-ups, talks.
 - **German culture and Berlin.** He loves Berlin. German film, German music, German-community events, Oktoberfest that isn't a frat party, Christmas markets, lantern walks for the kid, Deutsches Haus and Goethe-Institut programming. (He listens to German kids' songs with the 1-year-old, so German family events are a double win.)
-- **International relations, energy, and commodity trading.** Talks, debates and panels with serious speakers on geopolitics, energy markets, oil and gas, LNG, metals, shipping, trade. Council on Foreign Relations style, Columbia's energy center, 92NY, Asia Society, Open to Debate. Only when the speaker is genuinely high caliber.
+- **International relations, energy, and commodity trading.** Talks, debates and panels with serious speakers on geopolitics, energy markets, oil and gas, LNG, metals, shipping, trade. Council on Foreign Relations style, Columbia's energy center, 92NY, Asia Society, Open to Debate. Only when the speaker is genuinely high caliber. Physical infrastructure is the part he likes most: he would go to a port, power plant or tunnel tour, a room of traders and operators, or an industry mixer with drinks.
 - **Creative-scene parties.** A friend's photo studio party was a highlight. Art openings that are actually parties, studio events, design and zine fairs.
 - **Holiday traditions with friends.** The Fort Greene Park tree lighting, Dyker Heights lights, the Brooklyn Botanic Garden light show, the Nutcracker, Hanukkah pop-up bars. In season, these are automatic.
 
 ## What predictable looks like
 
 After eight issues (September to November 2026) he said the email had become predictable: a DJ at Public Records, an obscure Berlin name at Knockdown, a UFC card sitting on the radar for five weeks, a drag show at All Night Skate. Those are still his taste. They are no longer discoveries. The email earns its keep with the thing he would not have found by reading the Public Records calendar himself, and variety across weeks matters as much as fit within a week. Fred Armisen came through town in a club-sized room and the email did not say so; that is the exact miss never to repeat.
+
+In December 2026 he named the two ways a pick misses: he has never heard of them, or it is too artsy or niche to be fun. He had also just bought tickets to Jersey, a live electronic act playing Webster Hall in March 2027, a show this email never mentioned. An unfamiliar name is fine when one plain sentence makes the night sound great; otherwise it is filler.
 
 `profile/checklist.md` holds his own ticks on a long list of real names. Anything ticked there is the newest word on his taste and outranks the generalities above.
 

@@ -251,3 +251,37 @@ test("buildLaneUser separates search-only sources, caps trusted fetches, and car
   const bare = buildLaneUser({ lane, sources: [], windows: w, calendarExcerpt: "", feedback: "" });
   assert.doesNotMatch(bare, /ALREADY BEEN SENT|COULD NOT COVER|SEARCH-ONLY/);
 });
+
+// --- the on-sale window --------------------------------------------------------------------
+
+import { computeWindows } from "../src/schedule.js";
+import { buildCuratorUser, MAX_ON_SALE } from "../src/curate.js";
+
+const dec = computeWindows(new Date("2026-12-28T15:00:00Z"));
+const jersey = (extra = {}) => cand("j", { title: "Jersey", venue: "Webster Hall", start_date: "2027-03-25", advance: true, ...extra });
+
+test("a strong match past the radar survives the filter only when marked advance, and only up to a year out", () => {
+  const { kept, dropped } = filterCandidates([jersey(), cand("k", { start_date: "2027-03-25" }), cand("l", { start_date: "2028-03-25", advance: true })], dec);
+  assert.deepEqual(kept.map((c) => c.id), ["j"]);
+  assert.deepEqual(dropped.map((d) => d.reasons[0]), ["beyond radar window", "beyond on-sale window"]);
+});
+
+test("on-sale items stay out of picks and bench and are capped in the radar", () => {
+  const far = ["x1", "x2", "x3"].map((id) => cand(id, { start_date: "2027-04-01", advance: true, venue: id }));
+  const near = cand("n", { start_date: "2027-01-20", venue: "Near" });
+  const r = (id) => ({ candidate_id: id, headline: id, why: "w", book_by: null, who: "guys" });
+  const raw = { subject: "s", opener: "", picks: [pick("x1")], bench: [pick("x2")], radar: [r("x1"), r("x2"), r("x3"), r("n")], anytime: [], family: null, notes: "" };
+  const out = sanitizeCuration(raw, [...far, near], { windows: dec });
+  assert.equal(out.picks.length, 0);
+  assert.equal(out.bench.length, 0);
+  assert.equal(MAX_ON_SALE, 2);
+  assert.deepEqual(out.radar.map((x) => x.candidate_id), ["x1", "x2", "n"]);
+});
+
+test("the curator sees on-sale candidates in their own section, and the email prints the year", () => {
+  const user = buildCuratorUser({ candidates: [jersey()], windows: dec, recent: [], laneReports: [] });
+  assert.match(user, /RADAR WINDOW \(0\)/);
+  assert.match(user, /ON-SALE WINDOW \(1;[\s\S]*\[j\] Jersey/);
+  assert.equal(whenText(jersey(), dec.today), "Thu Mar 25, 2027, 9pm");
+  assert.equal(whenText(cand("a"), "2026-09-14"), "Fri Sep 18, 9pm");
+});

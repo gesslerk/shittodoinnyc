@@ -3,6 +3,9 @@ import { repeatLedger, formatLedger, radarRuns, normVenue } from "./archive.js";
 import { calendarForMonths } from "./profile.js";
 import { weekdayOf, formatShort } from "./schedule.js";
 
+/** Of the five radar slots, how many may go to dates past the six-week radar window. */
+export const MAX_ON_SALE = 2;
+
 const WHO = { type: "string", enum: ["guys", "wife", "either", "family"] };
 const nullableString = { anyOf: [{ type: "string" }, { type: "null" }] };
 
@@ -66,7 +69,7 @@ export const CURATION_SCHEMA = {
     opener: { type: "string", description: "One to three sentences at the top of the email, in the voice of a friend who has the plan. May reference the season or the week." },
     picks: { type: "array", items: pickItem, description: "Five to seven main picks inside THIS WINDOW, best first" },
     bench: { type: "array", items: pickItem, description: "Two or three alternates inside THIS WINDOW, used if a main pick fails verification. Must not repeat picks." },
-    radar: { type: "array", items: radarItem, description: "Two to five items in the RADAR WINDOW that need booking now" },
+    radar: { type: "array", items: radarItem, description: "Two to five items that need booking now, from the RADAR WINDOW plus at most two from the ON-SALE WINDOW" },
     anytime: { type: "array", items: anytimeItem, description: "One to three undated places or offers worth knowing about" },
     family: { anyOf: [familyItem, { type: "null" }], description: "The weekend daytime pick for the family, or null if nothing real was found" },
     notes: { type: "string", description: "One or two sentences for the footer: what was thin this week, or what you left out and why. Written to him." },
@@ -97,6 +100,8 @@ Novelty rules (after eight issues his complaint is that the email got predictabl
 - Ask of every pick: would he have found this himself by reading the Public Records calendar? If yes, it had better be special. The email earns its keep with the things he would not have found.
 - A name he ticked in his checklist (in this prompt) with a date in the window is a lead pick, even at an arena. He rated 483 names and ticked the famous ones; fame is the draw, the room is the bonus. An unknown DJ in a good room is the filler he complained about. The ticks are a taste profile, not a whitelist: find the same register off the list too. Names he rated and left blank are a soft no; do not lead with them.
 - Cooldown, in his words: Public Records club nights, Knockdown Center bookings, Company XIV runs and fight cards on the radar get one pick among all of them per four issues, unless a ticked name is on the bill. The ledger shows when each was last used; if it was inside the last four issues, leave it out.
+- On sale early: he wants to hear about a strong match when tickets go on sale, not six weeks before the show. He found Jersey (a live electronic act, Webster Hall, five months out) on his own because this email could not see that far. Up to two radar slots may go to the ON-SALE WINDOW, only for an act or event that squarely fits his taste, with the month and the ticket situation stated in book_by or why. Never spend one on something merely decent; it can wait for the radar window.
+- His own diagnosis of picks that miss (December 2026): he has never heard of them, or they are too artsy or niche to be fun. When a pick is an unfamiliar name, the why must say in plain words what the night is and who they are like; if that sentence is not exciting, cut the pick.
 - Radar: an item may appear at most twice across issues, and the system retires it after that. If its booking situation changes later (on sale, nearly gone), say so in the opener or the notes instead.
 
 Writing rules:
@@ -143,7 +148,8 @@ function compactCandidate(c) {
 export function buildCuratorUser({ candidates, windows, recent, laneReports, previous = null, corrections = [], ledger = null }) {
   const ledgerText = formatLedger(ledger ?? repeatLedger(recent));
   const inWindow = candidates.filter((c) => !c.anytime && c.start_date && c.start_date >= windows.thisWindow.start && c.start_date <= windows.thisWindow.end);
-  const inRadar = candidates.filter((c) => !c.anytime && c.start_date && c.start_date > windows.thisWindow.end);
+  const inRadar = candidates.filter((c) => !c.anytime && c.start_date && c.start_date > windows.thisWindow.end && c.start_date <= windows.radar.end);
+  const inOnSale = candidates.filter((c) => !c.anytime && c.start_date && c.start_date > windows.radar.end);
   const undatedOrRecurring = candidates.filter((c) => c.anytime || !c.start_date);
   const failed = laneReports.filter((r) => !r.ok).map((r) => r.lane);
 
@@ -173,6 +179,7 @@ export function buildCuratorUser({ candidates, windows, recent, laneReports, pre
     `Today is ${windows.todayLabel} (${windows.today}).`,
     `THIS WINDOW: ${formatShort(windows.thisWindow.start)} through ${formatShort(windows.thisWindow.end)} (${windows.thisWindow.start} to ${windows.thisWindow.end}). Days: ${windows.days.join(", ")}.`,
     `RADAR WINDOW: ${windows.radar.start} to ${windows.radar.end}.`,
+    ...(windows.onSale ? [`ON-SALE WINDOW: ${windows.onSale.start} to ${windows.onSale.end} (radar section only, at most ${MAX_ON_SALE}).`] : []),
     "",
     "# RECENT ISSUES (do not repeat main picks)",
     recentBlock,
@@ -185,6 +192,9 @@ export function buildCuratorUser({ candidates, windows, recent, laneReports, pre
     `# CANDIDATES IN THE RADAR WINDOW (${inRadar.length})`,
     inRadar.map(compactCandidate).join("\n\n") || "(none)",
     "",
+    `# CANDIDATES IN THE ON-SALE WINDOW (${inOnSale.length}; radar section only, at most ${MAX_ON_SALE})`,
+    inOnSale.map(compactCandidate).join("\n\n") || "(none)",
+    "",
     `# UNDATED, RECURRING OR ANYTIME (${undatedOrRecurring.length})`,
     undatedOrRecurring.map(compactCandidate).join("\n\n") || "(none)",
     "",
@@ -196,16 +206,22 @@ export function buildCuratorUser({ candidates, windows, recent, laneReports, pre
 /**
  * Drop references to ids that do not exist, enforce list sizes, keep one main pick per venue
  * (a second at the same room goes to the front of the bench) and retire radar items that
- * have already had their mentions in recent issues.
+ * have already had their mentions in recent issues. With `windows`, dates past the radar
+ * window are held to the radar section and to MAX_ON_SALE of its slots.
  */
-export function sanitizeCuration(curated, candidates, { ledger = null, maxRadarRuns = 2 } = {}) {
+export function sanitizeCuration(curated, candidates, { ledger = null, maxRadarRuns = 2, windows = null } = {}) {
   const byId = new Map(candidates.map((c) => [c.id, c]));
   const keep = (arr) => (Array.isArray(arr) ? arr.filter((x) => x && byId.has(x.candidate_id)) : []);
+  const farOut = (id) => {
+    const c = byId.get(id);
+    return Boolean(windows && c && !c.anytime && c.start_date && c.start_date > windows.radar.end);
+  };
 
   const picks = [];
   const demoted = [];
   const venues = new Set();
   for (const p of keep(curated.picks)) {
+    if (farOut(p.candidate_id)) continue;
     const v = normVenue(byId.get(p.candidate_id)?.venue);
     if (v && venues.has(v)) {
       demoted.push(p);
@@ -218,14 +234,19 @@ export function sanitizeCuration(curated, candidates, { ledger = null, maxRadarR
   const bench = [];
   const benchIds = new Set();
   for (const b of [...demoted, ...keep(curated.bench)]) {
-    if (pickIds.has(b.candidate_id) || benchIds.has(b.candidate_id)) continue;
+    if (pickIds.has(b.candidate_id) || benchIds.has(b.candidate_id) || farOut(b.candidate_id)) continue;
     benchIds.add(b.candidate_id);
     bench.push(b);
   }
 
   const radar = [];
+  let onSale = 0;
   for (const r of keep(curated.radar)) {
     if (ledger && radarRuns(ledger, byId.get(r.candidate_id)) >= maxRadarRuns) continue;
+    if (farOut(r.candidate_id)) {
+      if (onSale >= MAX_ON_SALE) continue;
+      onSale += 1;
+    }
     radar.push(r);
   }
 
@@ -252,10 +273,10 @@ export function describeSanitize(raw, clean, candidates) {
   const benchIds = ids(clean.bench);
   for (const id of ids(raw.picks)) {
     if (!byId.has(id)) out.push(`dropped unknown pick ${id}`);
-    else if (!pickIds.has(id)) out.push(`${benchIds.has(id) ? "benched" : "dropped"} "${title(id)}" (same venue as an earlier pick)`);
+    else if (!pickIds.has(id)) out.push(`${benchIds.has(id) ? "benched" : "dropped"} "${title(id)}" (same venue as an earlier pick, or too far out for a main pick)`);
   }
   const radarIds = ids(clean.radar);
-  for (const id of ids(raw.radar)) if (byId.has(id) && !radarIds.has(id)) out.push(`retired from the radar "${title(id)}" (already ran twice)`);
+  for (const id of ids(raw.radar)) if (byId.has(id) && !radarIds.has(id)) out.push(`retired from the radar "${title(id)}" (already ran twice, or over the on-sale limit)`);
   return out;
 }
 
@@ -279,7 +300,7 @@ export async function curate({ cfg, profile, windows, candidates, recent, laneRe
     { attempts: 2, label: "curate", log },
   );
   const raw = JSON.parse(result.text);
-  const curated = sanitizeCuration(raw, candidates, { ledger: effectiveLedger });
+  const curated = sanitizeCuration(raw, candidates, { ledger: effectiveLedger, windows });
   for (const line of describeSanitize(raw, curated, candidates)) log.info(`[${previous ? "curate:second-pass" : "curate"}] ${line}`);
   log.info(`[${previous ? "curate:second-pass" : "curate"}] ${curated.picks.length} picks, ${curated.bench.length} bench, ${curated.radar.length} radar, ${curated.anytime.length} anytime, family: ${curated.family ? "yes" : "no"}`);
   return { curated, usage: result.usage, servedBy: result.servedBy };

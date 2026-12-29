@@ -12,6 +12,8 @@ What this means for picks: big-name melodic house and techno bookings at Knockdo
 
 **Hip-hop and trap, across the whole timeline.** Drake and Travis Scott dominate the library. Then Don Toliver, Gunna, Lil Baby, Young Thug, Future, Metro Boomin, Roddy Ricch, Juice WRLD, Lil Uzi Vert, Playboi Carti, Lil Tecca, Jack Harlow, Post Malone, Kanye West, Kendrick Lamar, A$AP Rocky, Cardi B, Nicki Minaj, Ice Spice, Migos, Rae Sremmurd, DaBaby, NLE Choppa, Kodak Black, 21 Savage, Pop Smoke and Fivio Foreign (Brooklyn drill), Lil Peep. A 2000s New York rap streak: Cam'ron and Juelz Santana, Styles P, Lloyd Banks, Big Pun, T.I., Ludacris, Twista. Hip-hop shows, 2000s New York rap nights, and Brooklyn drill moments all fit.
 
+**Electronic music played live (added December 2026).** He bought tickets to Jersey at Webster Hall after seeing a clip: electronic music with rock energy, performed by people actually playing it. Look for live electronic acts and bands at this scale, 1,000 to 3,000 people, as well as DJs. He also picked Armin van Buuren, and liked a daytime rooftop trance set by Markus Schulz.
+
 ## Tier 2: real and fair game
 
 - **German music.** Seeed (many tracks), Deichkind, K.I.Z, Fettes Brot, Culcha Candela, SXTN, BHZ, Ski Aggu and Ikkimel, Nina Chuba, Sportfreunde Stiller, Tom Hengst, Electric Callboy, Lützenkirchen's 3 Tage Wach, Mo-Do. Plus German classics (Udo Jürgens, Heino, Reinhard Mey) and German children's songs (Lichterkinder lantern songs) for the kid. Any German artist touring NYC is worth flagging. German family events are a double win.
