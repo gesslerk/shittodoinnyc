@@ -6,36 +6,35 @@ These are starter guesses at the right handles. Check them against Instagram and
 
 ## Scenes and promoters
 - @daikokunyc | the car-culture scene he named
-- @nonsensenyc | the underground weekly, the original "cool shit" list
 - @theskint | free and cheap things, daily
 - @bushwickdaily | Bushwick openings and events
-- @bkmag | Brooklyn Magazine
+- @brooklynmagazine | Brooklyn Magazine
 - @teksupport | warehouse techno and house promoter
 - @thelotradio | Greenpoint radio station, day parties under the BQE
 - @everydaypplnyc | Everyday People, the Afrobeats and Black-diaspora day party
-- @rockersnyc | Rockers NYC, Afrobeats and dancehall events
+- @rockers_nyc | RockersNYC; the account its site links to, but it is a Lower East Side streetwear brand, so it may never post events. Swap in the party you meant
 
 ## Venues
 - @knockdowncenter | Maspeth warehouse
-- @avantgardner | Avant Gardner and the Brooklyn Mirage
+- @pachaofficialnyc | Pacha New York, which took over the Avant Gardner and Brooklyn Mirage site in 2026
 - @brooklynsteel | Brooklyn Steel
 - @elsewherespace | Elsewhere
 - @nowadaysnyc | Nowadays
 - @publicrecordsnyc | Public Records
 - @goodroombk | Good Room
-- @basementny | Basement
+- @basementnewyork | Basement
 - @brooklynstorehouse | Brooklyn Storehouse
-- @underthekbridge | Under the K Bridge Park
+- @underthek | Under the K Bridge Park
 - @kingstheatre | Kings Theatre
 - @brooklynbowl | Brooklyn Bowl
 - @brooklynparamount | Brooklyn Paramount
 
 ## Fights
-- @kingscombat | his Muay Thai gym
+- @kingscombatfitness | his Muay Thai gym
 - @ufc | UFC announcements for New York cards
 
 ## Food and bars
-- @sunkenharborclub | the tiki bar he loves
+- @sunkenharborclubnyc | the tiki bar he loves
 - @allnightskate | Bushwick roller-disco bar
 - @phoenixbarnyc | East Village drag shows
 - @maccabeebar | the Hanukkah pop-up bar
@@ -43,7 +42,7 @@ These are starter guesses at the right handles. Check them against Instagram and
 - @otherhalfnyc | Other Half
 - @threesbrewing | Threes Brewing
 - @kcbcbeer | KCBC
-- @eaterny | openings and pop-ups only
+- @eater_ny | openings and pop-ups only
 - @infatuation_nyc | openings and pop-ups only
 - @punch_drink | bar culture
 
@@ -52,11 +51,11 @@ These are starter guesses at the right handles. Check them against Instagram and
 - @donttellcomedy | secret-location comedy
 - @unionhallny | Union Hall
 - @littlefieldnyc | Littlefield
-- @thebellhouseny | The Bell House
-- @brooklyncomedycollective | Brooklyn Comedy Collective
+- @bellhouseny | The Bell House
+- @comedybrooklyn | Brooklyn Comedy Collective
 - @thetinycupboard | rooftop comedy in Bushwick
-- @houseofyes | House of Yes
-- @slipperroom | burlesque
+- @houseofyesnyc | House of Yes
+- @slipperroomny | burlesque
 - @nitehawkcinema | themed screenings
 - @bam_brooklyn | BAM
 - @nycballet | New York City Ballet
@@ -68,7 +67,7 @@ These are starter guesses at the right handles. Check them against Instagram and
 - @worldspa | World Spa
 - @russianturkishbaths | Russian and Turkish Baths
 - @twahotel | the pool
-- @classiccarclubmanhattan | car culture
+- @cccmanhattan | car culture
 - @uniongaragenyc | motorcycles
 - @janemotorcycles | motorcycles
 
@@ -78,30 +77,30 @@ These are starter guesses at the right handles. Check them against Instagram and
 - @92ndstreety | 92NY
 - @thejewishmuseum | The Jewish Museum
 - @barbesbrooklyn | Barbès
-- @jalopytheatre | Jalopy
+- @jalopybrooklyn | Jalopy
 - @therockandrollplayhouse | kids' concerts
 - @govisland | Governors Island
 
-## Names and rooms (added Nov 2026; starter guesses, fix any that are wrong)
+## Names and rooms (added Nov 2026)
 - @brooklynvegan | every show and comedy date, announced early
 - @bowerypresents | Bowery Ballroom, Music Hall of Williamsburg, Brooklyn Steel announcements
-- @warsawbrooklyn | Warsaw in Greenpoint
+- @warsawconcerts | Warsaw in Greenpoint
 - @babysallright | Baby's All Right; secret shows and side projects
 - @barlunatico | Bed-Stuy live music every night
-- @skinnydennisbk | Williamsburg honky-tonk
+- @skinnydennis | Williamsburg honky-tonk
 - @comedycellarusa | the drop-in lineups
 - @thestandnyc | The Stand
 - @caveatnyc | Caveat
 - @joespub | Joe's Pub
 - @lprnyc | (le) poisson rouge
-- @thetownhallnyc | Town Hall
+- @townhallnyc | Town Hall
 - @greenlightbklyn | Greenlight Bookstore, Fort Greene
 - @strandbookstore | Strand events
 - @booksaremagicbk | Books Are Magic
 - @pioneerworks | Pioneer Works, Red Hook
 - @stannswarehouse | St. Ann's Warehouse
 - @bricbrooklyn | BRIC, Fort Greene
-- @tfanabrooklyn | Theatre for a New Audience
+- @theatreforanewa | Theatre for a New Audience
 - @metrograph | Metrograph
 - @filmforumnyc | Film Forum
 - @movingimagenyc | Museum of the Moving Image
