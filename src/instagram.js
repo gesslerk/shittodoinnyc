@@ -112,6 +112,8 @@ export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs
       status = poll?.data?.status ?? status;
     }
     if (status !== "SUCCEEDED") throw new Error(`run ${runId} ended with status ${status}`);
+    const final = await apify(`/actor-runs/${runId}`, { token: cfg.apify.token }).catch(() => null);
+    const statusMessage = final?.data?.statusMessage ?? null;
 
     const items = [];
     for (let offset = 0; ; offset += 1000) {
@@ -128,7 +130,7 @@ export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs
     log.info(`[instagram] ${posts.length} posts from ${new Set(posts.map((p) => p.account)).size} accounts in ${Math.round((Date.now() - started) / 1000)}s`);
     const cov = coverage(handles, items, posts);
     if (cov.silent.length) log.warn(`[instagram] no posts from ${cov.silent.length} of ${handles.length} watched handles: ${cov.silent.map((h) => `@${h}${cov.errors[h] ? ` (${cov.errors[h]})` : ""}`).join(", ")}`);
-    return { ...base, posts, ok: true, ...cov, rawItems: items.length, rawKeys: Object.keys(items[0] ?? {}) };
+    return { ...base, posts, ok: true, ...cov, runId, statusMessage, runInfo: final?.data ?? null, rawItems: items.length, rawKeys: Object.keys(items[0] ?? {}) };
   } catch (err) {
     log.warn(`[instagram] ${err.message}`);
     return { ...base, error: err.message };

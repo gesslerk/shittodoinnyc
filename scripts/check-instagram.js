@@ -37,3 +37,21 @@ console.log(`\nfields on a raw row: ${r.rawKeys.join(", ")}`);
 const undated = r.posts.filter((p) => !p.timestamp).length;
 if (undated) console.log(`${undated} posts have no timestamp`);
 if (r.silent.length) console.log(`\nSILENT: ${r.silent.join(", ")}`);
+
+// Apify's own account of the run: why it stopped, what it charged, and the tail of its log.
+const d = r.runInfo ?? {};
+console.log(`\nApify run ${r.runId}: ${d.status} · "${r.statusMessage ?? ""}" · exit ${d.exitCode ?? "?"} · ${d.stats?.runTimeSecs ?? "?"}s · usage $${d.usageTotalUsd ?? "?"}`);
+for (const k of ["chargedEventCounts", "pricingInfo", "options", "usageUsd"]) if (d[k]) console.log(`${k}: ${JSON.stringify(d[k]).slice(0, 600)}`);
+try {
+  const res = await fetch(`https://api.apify.com/v2/actor-runs/${r.runId}/log`, { headers: { Authorization: `Bearer ${cfg.apify.token}` } });
+  const lines = (await res.text()).split("\n");
+  const interesting = lines.filter((l) => /WARN|ERROR|limit|block|charge|budget|retry|skip|proxy|login/i.test(l));
+  console.log(`\nApify log: ${lines.length} lines, ${interesting.length} warnings or limits. First 40 of those, then the last 25 lines:`);
+  console.log(interesting.slice(0, 40).map((l) => l.slice(0, 300)).join("\n"));
+  console.log("...");
+  console.log(lines.slice(-25).map((l) => l.slice(0, 300)).join("\n"));
+  const lim = await fetch("https://api.apify.com/v2/users/me/limits", { headers: { Authorization: `Bearer ${cfg.apify.token}` } }).then((x) => x.json());
+  console.log(`\naccount limits: ${JSON.stringify({ limits: lim?.data?.limits, current: lim?.data?.current, cycle: lim?.data?.monthlyUsageCycle }).slice(0, 900)}`);
+} catch (e) {
+  console.log(`could not read the Apify log: ${e.message}`);
+}
