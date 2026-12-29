@@ -28,9 +28,13 @@ export const VERIFY_SCHEMA = {
             ...nullableString,
             description: "One short sentence for the reader ONLY when the correction changes what he should do, e.g. 'Date corrected: it is Thursday the 17th, not Friday.' Null when the fix is cosmetic or when nothing changed.",
           },
+          copy_problem: {
+            ...nullableString,
+            description: "What the DRAFT COPY claims that the page shows is false, and what is true instead, e.g. 'Headline and text say 35mm; the listing says DCP.' Independent of status: a confirmed event can have false copy. Null when the copy holds or was not given.",
+          },
           note: { type: "string", description: "Internal: one sentence on what you checked and what you found" },
         },
-        required: ["id", "status", "start_date", "time_text", "price_text", "venue", "reader_note", "note"],
+        required: ["id", "status", "start_date", "time_text", "price_text", "venue", "reader_note", "copy_problem", "note"],
       },
     },
   },
@@ -45,6 +49,7 @@ Standards:
 - When the research desk's sources disagree on a date, you must resolve it from a page you read, return the right date in start_date with status "corrected" if it differs, and say in the note which page settled it.
 - If an item was listed as "anytime" but the page shows a specific date, return that date in start_date and mark it corrected. A one-night event is never "anytime".
 - "contradicted" means the reader would waste a trip or money: cancelled, already happened, wrong city, sold out with no resale, or the page is for something else.
+- Read the draft copy against the page as well. Any factual claim in it that the page shows is false (the format, the lineup, what the event is, the price, the hours, what is sold out) goes in copy_problem, and the true fact goes in reader_note. Opinions are not claims. Do not spend extra lookups on copy alone, and do not report a claim merely because the page is silent on it.
 - Never mark something confirmed that you did not actually read.`;
 
 /** Room for one page per item plus a few second looks. A two-item recheck does not get a full run's budget. */
@@ -53,13 +58,20 @@ export const verifyBudget = (count, limits) => ({
   fetches: Math.max(count, Math.min(limits.verifyFetches, count + 4)),
 });
 
-export function buildVerifyUser(items, windows, budget) {
+/** What was written about each item, by id, so the fact-checker can check the words as well as the listing. */
+export function draftCopy(curated) {
+  const all = [...curated.picks, ...curated.bench, ...curated.radar, ...curated.anytime, ...(curated.family ? [curated.family] : [])];
+  return new Map(all.map((i) => [i.candidate_id, [i.headline, i.why, i.heads_up, i.book_by && `Book by: ${i.book_by}`, i.invite_text && `Text to send: ${i.invite_text}`].filter(Boolean).join(" / ")]));
+}
+
+export function buildVerifyUser(items, windows, budget, copy = new Map()) {
   const lines = items.map((c) =>
     [
       `[${c.id}] ${c.title}`,
       `  expected: ${c.anytime ? "anytime (a place, not a dated event)" : `${c.start_date ?? "date unknown"}${c.time_text ? `, ${c.time_text}` : ""}`} | ${c.venue}, ${c.neighborhood} | price: ${c.price_text || "unknown"}`,
       `  url: ${c.url}${c.source_url && c.source_url !== c.url ? `\n  also: ${c.source_url}` : ""}`,
       ...(c.date_conflict ? [`  SOURCES DISAGREE ON THE DATE: ${c.date_conflict.join(" vs ")}. Resolve it.`] : []),
+      ...(copy.get(c.id) ? [`  draft copy: ${copy.get(c.id)}`] : []),
     ].join("\n"),
   );
   return [
@@ -109,6 +121,7 @@ export function applyVerification(candidates, results) {
       continue;
     }
     if (v.status !== "corrected") {
+      if (v.copy_problem) changes.push(`[${c.id}] copy: ${v.copy_problem}`);
       out.push(c);
       continue;
     }
@@ -137,7 +150,9 @@ export function applyVerification(candidates, results) {
       bits.push(`venue to ${v.venue}`);
     }
     next.confidence = "verified";
-    if (bits.length) changes.push(`[${c.id}] corrected: ${bits.join(", ")}`);
+    // The words matter as much as the field names: "corrected: time" alone told the curator nothing.
+    const said = [v.copy_problem, v.reader_note].filter(Boolean).join(" ");
+    if (bits.length || said) changes.push(`[${c.id}] corrected: ${[bits.join(", "), said].filter(Boolean).join("; ")}`);
     out.push(next);
   }
   return { candidates: out, material, changes };
@@ -152,7 +167,7 @@ export async function verify({ cfg, windows, curated, candidates, only = null, l
       runClaude({
         model: cfg.models.verify,
         system: VERIFY_SYSTEM,
-        messages: [{ role: "user", content: buildVerifyUser(items, windows, budget) }],
+        messages: [{ role: "user", content: buildVerifyUser(items, windows, budget, draftCopy(curated)) }],
         tools: webTools(budget),
         outputSchema: VERIFY_SCHEMA,
         maxTokens: capAfter(32000, lastErr),

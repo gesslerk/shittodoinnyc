@@ -26,7 +26,7 @@ export function whenText(c, today = null) {
 function hydrate(item, candidate, v, today) {
   if (!candidate) return null;
   if (v?.status === "contradicted") return null;
-  const headsUp = [item.heads_up, v?.status === "unverifiable" ? UNVERIFIED_NOTE : null, v?.status === "corrected" ? v.reader_note : null].filter(Boolean);
+  const headsUp = [item.heads_up, v?.status === "unverifiable" ? UNVERIFIED_NOTE : null, !item.copy_checked && (v?.status === "corrected" || v?.copy_problem) ? v.reader_note : null].filter(Boolean);
   const date = candidate.start_date && isISODate(candidate.start_date) ? candidate.start_date : null;
   return {
     id: candidate.id,

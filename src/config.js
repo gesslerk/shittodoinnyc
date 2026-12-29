@@ -48,6 +48,7 @@ export function loadConfig(env = process.env) {
     timeouts: {
       laneMs: int(env.LANE_TIMEOUT_MIN, 30) * 60 * 1000,
       curateMs: int(env.CURATE_TIMEOUT_MIN, 15) * 60 * 1000,
+      copyeditMs: int(env.COPYEDIT_TIMEOUT_MIN, 6) * 60 * 1000,
       verifyMs: int(env.VERIFY_TIMEOUT_MIN, 20) * 60 * 1000,
     },
     skipVerify: isTrue(env.SKIP_VERIFY),

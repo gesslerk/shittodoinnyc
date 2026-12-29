@@ -7,6 +7,7 @@ import { fetchInstagramPosts } from "./instagram.js";
 import { runResearch } from "./research.js";
 import { curate } from "./curate.js";
 import { verify, applyVerification, itemsToVerify } from "./verify.js";
+import { copyedit } from "./copyedit.js";
 import { assemble } from "./assemble.js";
 import { renderEmail } from "./render.js";
 import { sendEmail } from "./send.js";
@@ -87,6 +88,7 @@ async function main() {
   const verification = new Map();
   let changes = [];
   let secondPass = false;
+  let rewritten = 0;
   if (!cfg.skipVerify) {
     const first = await verify({ cfg, windows, curated, candidates, log });
     for (const [id, r] of first.results) verification.set(id, r);
@@ -111,6 +113,11 @@ async function main() {
         if (applied2.changes.length) log.info(`[verify] ${applied2.changes.join("; ")}`);
       }
     }
+
+    // Last, so it covers the second pass too: no line may contradict what the fact-check found.
+    const edited = await copyedit({ cfg, windows, curated, candidates, verification, log });
+    curated = edited.curated;
+    rewritten = edited.changed.length;
   }
 
   // 5. Assemble, render
@@ -127,6 +134,7 @@ async function main() {
     verification: tally(verification),
     corrections: changes.length,
     secondPass,
+    rewritten,
     durationSec: Math.round((Date.now() - t0) / 1000),
   };
   const issue = assemble({ curated, candidates, verification, windows, issueNumber, laneReports: research.laneReports, stats });

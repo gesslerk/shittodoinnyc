@@ -34,7 +34,8 @@ Monday 06:00 New York
   ├─ 4. Verify                 one Claude call re-fetches every chosen page and confirms date/venue/price;
   │                            corrections are folded into the candidate pool, contradicted items removed,
   │                            and if anything material moved the curator runs a second pass on the
-  │                            corrected facts (new choices get checked too)
+  │                            corrected facts (new choices get checked too). Last, a copy editor
+  │                            rewrites any line the fact-check contradicts, without touching the picks
   │
   ├─ 5. Render + send          Bauhaus HTML + plain text, via Resend or Gmail
   │
@@ -163,5 +164,6 @@ Every sent issue is committed under `archive/<YYYY-MM-DD>/`: `issue.json` (what 
 - The workflow goes red and GitHub emails you. Open the run log; each stage logs what it did.
 - A single research lane failing does not stop the email; the footer says which lane was thin.
 - Zero usable candidates stops the run rather than sending an empty email.
+- If the copy edit after fact-checking fails, the email still goes out: the draft copy stays and the fact-checker's note is added to the heads-up.
 - A pick that fails fact-checking is dropped and replaced from the bench; a pick that could not be checked ships with a "confirm before you buy" heads-up.
 - `SKIP_VERIFY=1` and `LANES=music` make a cheap smoke test.
