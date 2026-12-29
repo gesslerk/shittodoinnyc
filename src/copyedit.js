@@ -85,7 +85,7 @@ export function buildCopyeditUser({ curated, flagged, cut, windows }) {
   const block = ({ section, item, candidate: c, v }) =>
     [
       `[${item.candidate_id}] (${section})`,
-      `  CHECKED FACTS: ${whenText(c)} | ${c.venue}, ${c.neighborhood} | price: ${c.price_text || "unknown"}`,
+      `  CHECKED FACTS: ${whenText(c, windows.today)} | ${c.venue}, ${c.neighborhood} | price: ${c.price_text || "unknown"}`,
       `  FACT-CHECK: ${[v.copy_problem, v.reader_note, v.note].filter(Boolean).join(" ")}`,
       `  CURRENT COPY: ${JSON.stringify(Object.fromEntries(FIELDS[section].map((f) => [f, item[f] ?? null])))}`,
     ].join("\n");

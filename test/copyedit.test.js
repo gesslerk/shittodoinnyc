@@ -113,3 +113,12 @@ test("every property in the output schema is required, as structured output expe
   assert.deepEqual(Object.keys(item.properties).sort(), [...item.required].sort());
   assert.deepEqual(Object.keys(COPYEDIT_SCHEMA.properties).sort(), [...COPYEDIT_SCHEMA.required].sort());
 });
+
+test("a show far enough out carries its year, as it does in the email", () => {
+  const far = cand("r1", { start_date: "2027-11-05" });
+  const curated = { ...draft(), radar: [{ candidate_id: "r1", headline: "R", why: "w", book_by: null, who: "guys" }] };
+  const { flagged, cut } = copyToCheck(curated, [far], new Map([["r1", { status: "corrected", time_text: "8pm" }]]));
+  const shown = send(curated, [far], new Map()).issue.radar[0].when;
+  assert.match(shown, /2027/);
+  assert.ok(buildCopyeditUser({ curated, flagged, cut, windows }).includes(`CHECKED FACTS: ${shown} |`));
+});
