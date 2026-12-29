@@ -41,6 +41,7 @@ export function loadConfig(env = process.env) {
       token: env.APIFY_TOKEN || "",
       actor: env.APIFY_INSTAGRAM_ACTOR || "apify~instagram-scraper",
       postsPerAccount: int(env.INSTAGRAM_POSTS_PER_ACCOUNT, 8),
+      usdPer1000: Number(env.APIFY_USD_PER_1000) || 2.7,
       daysBack: int(env.INSTAGRAM_DAYS_BACK, 14),
       timeoutSec: int(env.APIFY_TIMEOUT_SEC, 600),
     },

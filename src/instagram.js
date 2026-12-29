@@ -10,7 +10,11 @@
  *
  *   Tier B (when APIFY_TOKEN is set): this module pulls the last N days of posts from
  *     every handle via Apify's Instagram Scraper (actor apify/instagram-scraper) and
- *     hands the captions to the lane as primary evidence. About $1.50 per 1,000 posts.
+ *     hands the captions to the lane as primary evidence. About $2.70 per 1,000 posts on
+ *     Apify's free plan, whose $5 a month covers roughly 1,850 posts. A full scrape of
+ *     ~90 handles is ~420 posts, so four fit in a billing month and a fifth does not; and
+ *     a run that hits the limit midway is cut short yet still reports SUCCEEDED. Hence
+ *     planBudget (spread what is left over the Mondays left) and coverage (notice a short run).
  *     Scraping public Instagram pages is against Instagram's terms of use; Apify runs
  *     it on their infrastructure and you accept that trade-off by setting the token.
  */
@@ -51,7 +55,44 @@ export function coverage(handles, items, posts) {
     if (h) errors[h] = String(it.errorDescription ?? it.error).slice(0, 160);
   }
   const silent = handles.map((h) => h.handle).filter((h) => !counts.get(h));
-  return { perHandle: Object.fromEntries(counts), silent, errors };
+  // A handle with neither posts nor an error row was never reached. A few are normal
+  // (nothing posted lately); a third of the list means the run was cut short.
+  const unanswered = silent.filter((h) => !errors[h]);
+  const partial = handles.length > 0 && unanswered.length > handles.length / 3;
+  return { perHandle: Object.fromEntries(counts), silent, errors, partial };
+}
+
+const DAY = 86400000;
+
+/**
+ * Decide how many posts per account this run can afford. `limits` is the data object of
+ * Apify's GET /users/me/limits; null (the call failed) means "do not second-guess, use the
+ * configured number". What is left of the month's allowance is split evenly over the
+ * Mondays left in the billing cycle, so the last run of the month is as good as the first.
+ * Returns { postsPerAccount, skip, note }.
+ */
+export function planBudget({ limits, handles, cfg, now = new Date() }) {
+  const want = cfg.apify.postsPerAccount;
+  const max = limits?.limits?.maxMonthlyUsageUsd;
+  const used = limits?.current?.monthlyUsageUsd;
+  const end = Date.parse(limits?.monthlyUsageCycle?.endAt ?? "");
+  if (typeof max !== "number" || typeof used !== "number" || Number.isNaN(end)) return { postsPerAccount: want, skip: false, note: null };
+
+  const remaining = Math.max(0, max - used);
+  const resets = new Date(end + DAY).toISOString().slice(0, 10);
+  // Mondays from today through the end of the cycle, counting this run.
+  let runsLeft = 1;
+  for (let t = now.getTime() + DAY; t <= end; t += DAY) if (new Date(t).getUTCDay() === 1) runsLeft += 1;
+  const perRun = remaining / runsLeft;
+  // Roughly two thirds of the per-account limit comes back: quiet accounts post less than the cap.
+  const rowsPerPost = Math.max(1, handles) * 0.65;
+  const affordable = Math.floor((perRun * 0.9) / (cfg.apify.usdPer1000 / 1000) / rowsPerPost);
+  const money = `$${remaining.toFixed(2)} of $${max} left until ${resets}, ${runsLeft} Monday${runsLeft === 1 ? "" : "s"} to cover`;
+  if (affordable < 2) {
+    return { postsPerAccount: 0, skip: true, note: `Apify allowance is used up (${money}); skipping the scrape rather than paying for a cut-short one. Raise the monthly limit in Apify's billing settings, or wait for ${resets}` };
+  }
+  const postsPerAccount = Math.min(want, affordable);
+  return { postsPerAccount, skip: false, note: `Apify allowance: ${money}; ${postsPerAccount} posts per account${postsPerAccount < want ? ` (trimmed from ${want})` : ""}` };
 }
 
 function normalizePost(item) {
@@ -79,21 +120,26 @@ async function apify(path, { token, method = "GET", body } = {}) {
 }
 
 /**
- * Returns { posts, ok, error, accounts, silent, errors, perHandle }. Never throws: an Instagram failure must not
+ * Returns { posts, ok, error, accounts, silent, errors, perHandle, partial, budget }. Never throws: an Instagram failure must not
  * stop the rest of the email, so problems are reported and the lane falls back to search.
  */
 export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs = 10000 }) {
   const handles = parseHandles(profile.instagram ?? "");
-  const base = { posts: [], ok: false, error: null, accounts: handles.length, silent: [], errors: {}, perHandle: {} };
+  const base = { posts: [], ok: false, error: null, accounts: handles.length, silent: [], errors: {}, perHandle: {}, partial: false, budget: null };
   if (!cfg.apify.token) return { ...base, error: "APIFY_TOKEN not set; Instagram lane will rely on search only" };
   if (!handles.length) return { ...base, error: "profile/instagram.md lists no handles" };
 
   const started = Date.now();
   try {
+    const limits = await apify("/users/me/limits", { token: cfg.apify.token }).then((r) => r?.data ?? null, () => null);
+    const plan = planBudget({ limits, handles: handles.length, cfg });
+    base.budget = plan.note;
+    if (plan.note) log.info(`[instagram] ${plan.note}`);
+    if (plan.skip) return { ...base, error: plan.note };
     const input = {
       directUrls: handles.map((h) => `https://www.instagram.com/${h.handle}/`),
       resultsType: "posts",
-      resultsLimit: cfg.apify.postsPerAccount,
+      resultsLimit: plan.postsPerAccount,
       onlyPostsNewerThan: `${cfg.apify.daysBack} days`,
       addParentData: false,
     };
@@ -129,6 +175,7 @@ export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs
       .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
     log.info(`[instagram] ${posts.length} posts from ${new Set(posts.map((p) => p.account)).size} accounts in ${Math.round((Date.now() - started) / 1000)}s`);
     const cov = coverage(handles, items, posts);
+    if (cov.partial) log.warn(`[instagram] the scrape looks cut short: Apify said ${status}${statusMessage ? ` ("${statusMessage}")` : ""} but ${cov.silent.length} of ${handles.length} handles came back with nothing. The usual cause is the monthly Apify allowance running out mid-run`);
     if (cov.silent.length) log.warn(`[instagram] no posts from ${cov.silent.length} of ${handles.length} watched handles: ${cov.silent.map((h) => `@${h}${cov.errors[h] ? ` (${cov.errors[h]})` : ""}`).join(", ")}`);
     return { ...base, posts, ok: true, ...cov, runId, statusMessage, runInfo: final?.data ?? null, rawItems: items.length, rawKeys: Object.keys(items[0] ?? {}) };
   } catch (err) {

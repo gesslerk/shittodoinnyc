@@ -69,7 +69,7 @@ async function main() {
   });
 
   // 2. Research lanes in parallel
-  const research = await runResearch({ cfg, profile, windows, instagramPosts: instagramPromise.then((r) => r.posts), ledgerText, laneMemory, log });
+  const research = await runResearch({ cfg, profile, windows, instagramPosts: instagramPromise.then((r) => r.posts), instagramMissed: instagramPromise.then((r) => r.silent.filter((h) => !/does not exist/i.test(r.errors[h] ?? ""))), ledgerText, laneMemory, log });
   const instagram = await instagramPromise;
   // Saved before anything downstream can fail; the workflow uploads it if the email never gets built.
   writeOut({ "research.json": JSON.stringify({ windows, ...research }, null, 2) });
@@ -155,7 +155,7 @@ async function main() {
       candidates,
       laneReports: research.laneReports,
       dropped: research.dropped,
-      instagram: { ok: instagram.ok, error: instagram.error, posts: instagram.posts.length, accounts: instagram.accounts, silent: instagram.silent, errors: instagram.errors },
+      instagram: { ok: instagram.ok, error: instagram.error, posts: instagram.posts.length, accounts: instagram.accounts, partial: instagram.partial, budget: instagram.budget, silent: instagram.silent, errors: instagram.errors },
       verification: Object.fromEntries(verification),
       corrections: changes,
     },
