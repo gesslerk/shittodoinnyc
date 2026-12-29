@@ -20,6 +20,7 @@
  */
 
 import { stripLoneSurrogates } from "./claude.js";
+import { reuseKey, readSaved, save } from "./reuse.js";
 
 const API = "https://api.apify.com/v2";
 
@@ -108,6 +109,25 @@ function normalizePost(item) {
   return { account, via, url, timestamp, caption, location: item.locationName ?? item.location?.name ?? null, type: item.type ?? item.productType ?? null };
 }
 
+/**
+ * Newest first, without the padding: posts with no caption, pinned posts from outside the
+ * window, and the second copy of a collab post, which comes back once per account.
+ */
+export function tidyPosts(posts, { daysBack, now = Date.now() }) {
+  const oldest = now - (daysBack + 1) * 24 * 60 * 60 * 1000;
+  const seen = new Set();
+  return posts
+    .filter((p) => {
+      if (!p.url || !p.caption) return false;
+      if (p.timestamp && Date.parse(p.timestamp) < oldest) return false;
+      const id = p.url.replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/^.*\/(?:p|reel|tv)\//, "");
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    })
+    .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+}
+
 async function apify(path, { token, method = "GET", body } = {}) {
   const res = await fetch(`${API}${path}`, {
     method,
@@ -123,11 +143,20 @@ async function apify(path, { token, method = "GET", body } = {}) {
  * Returns { posts, ok, error, accounts, silent, errors, perHandle, partial, budget }. Never throws: an Instagram failure must not
  * stop the rest of the email, so problems are reported and the lane falls back to search.
  */
-export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs = 10000 }) {
+export async function fetchInstagramPosts({ cfg, profile, today = new Date().toISOString().slice(0, 10), log = console, sleepMs = 10000 }) {
   const handles = parseHandles(profile.instagram ?? "");
   const base = { posts: [], ok: false, error: null, accounts: handles.length, silent: [], errors: {}, perHandle: {}, partial: false, budget: null };
   if (!cfg.apify.token) return { ...base, error: "APIFY_TOKEN not set; Instagram lane will rely on search only" };
   if (!handles.length) return { ...base, error: "profile/instagram.md lists no handles" };
+
+  // Same accounts, same day: the earlier scrape stands, which also lets the lane's answer be reused.
+  const key = reuseKey({ today, handles: handles.map((h) => h.handle), actor: cfg.apify.actor, posts: cfg.apify.postsPerAccount, days: cfg.apify.daysBack });
+  const saved = readSaved("instagram-posts", key);
+  if (saved) {
+    log.info(`[instagram] reusing the ${saved.length} posts scraped earlier today`);
+    const cov = readSaved("instagram-coverage", key) ?? coverage(handles, [], saved);
+    return { ...base, posts: saved, ok: true, ...cov };
+  }
 
   const started = Date.now();
   try {
@@ -168,15 +197,16 @@ export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs
       items.push(...page);
       if (page.length < 1000) break;
     }
-    const posts = items
-      .filter((it) => !it?.error)
-      .map(normalizePost)
-      .filter((p) => p.url && p.caption)
-      .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+    const posts = tidyPosts(items.filter((it) => !it?.error).map(normalizePost), { daysBack: cfg.apify.daysBack });
     log.info(`[instagram] ${posts.length} posts from ${new Set(posts.map((p) => p.account)).size} accounts in ${Math.round((Date.now() - started) / 1000)}s`);
     const cov = coverage(handles, items, posts);
     if (cov.partial) log.warn(`[instagram] the scrape looks cut short: Apify said ${status}${statusMessage ? ` ("${statusMessage}")` : ""} but ${cov.silent.length} of ${handles.length} handles came back with nothing. The usual cause is the monthly Apify allowance running out mid-run`);
     if (cov.silent.length) log.warn(`[instagram] no posts from ${cov.silent.length} of ${handles.length} watched handles: ${cov.silent.map((h) => `@${h}${cov.errors[h] ? ` (${cov.errors[h]})` : ""}`).join(", ")}`);
+    // Saved only now, and never when cut short: a truncated scrape must not stand in for today's.
+    if (!cov.partial) {
+      save("instagram-posts", key, posts, { log });
+      save("instagram-coverage", key, cov, { log });
+    }
     return { ...base, posts, ok: true, ...cov, runId, statusMessage, runInfo: final?.data ?? null, rawItems: items.length, rawKeys: Object.keys(items[0] ?? {}) };
   } catch (err) {
     log.warn(`[instagram] ${err.message}`);
@@ -189,8 +219,9 @@ export function formatPostsForPrompt(posts, { maxCaption = 700 } = {}) {
   return posts
     .map((p) => {
       const when = p.timestamp ? p.timestamp.slice(0, 10) : "date unknown";
-      const chars = Array.from(p.caption); // code points, so an emoji is never split in half
-      const cap = chars.length > maxCaption ? `${chars.slice(0, maxCaption).join("")}…` : p.caption;
+      const caption = p.caption.replace(/(?:\s*#[^\s#]+){3,}\s*$/u, "") || p.caption; // a closing pile of hashtags says nothing
+      const chars = Array.from(caption); // code points, so an emoji is never split in half
+      const cap = chars.length > maxCaption ? `${chars.slice(0, maxCaption).join("")}…` : caption;
       const via = p.via && p.via !== String(p.account).toLowerCase() ? ` (on @${p.via}'s page)` : "";
       return `@${p.account}${via} · posted ${when}${p.location ? ` · ${p.location}` : ""} · ${p.url}\n${cap}`;
     })

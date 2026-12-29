@@ -11,7 +11,8 @@ import { assemble } from "./assemble.js";
 import { renderEmail } from "./render.js";
 import { sendEmail } from "./send.js";
 import { readRecent, nextIssueNumber, writeIssue, hasIssueInWeek, readLaneMemory, repeatLedger, formatLedger } from "./archive.js";
-import { mergeUsage, emptyUsage, estimateCost } from "./claude.js";
+import { spendReport } from "./claude.js";
+import { pruneSaved } from "./reuse.js";
 
 const ts = () => new Date().toISOString().slice(11, 19);
 const log = {
@@ -46,6 +47,8 @@ async function main() {
   setOutput("built", "false");
   setOutput("sent", "false");
   if (!gate.run) return;
+  setOutput("started", "true"); // from here on there may be finished work worth keeping for the next run
+  pruneSaved();
 
   if (!cfg.hasAnthropicKey) throw new Error("ANTHROPIC_API_KEY is not set");
   const hasProvider = cfg.email.resendApiKey || (cfg.email.gmailUser && cfg.email.gmailAppPassword);
@@ -63,7 +66,7 @@ async function main() {
   );
 
   // 1. Instagram scrape starts now. Only the Instagram lane waits for it; the six web lanes start immediately.
-  const instagramPromise = fetchInstagramPosts({ cfg, profile, log }).then((r) => {
+  const instagramPromise = fetchInstagramPosts({ cfg, profile, today: windows.today, log }).then((r) => {
     if (!r.ok) log.info(`[instagram] ${r.error}`);
     return r;
   });
@@ -78,17 +81,15 @@ async function main() {
 
   // 3. Curate
   let candidates = research.candidates;
-  let { curated, usage: curateUsage } = await curate({ cfg, profile, windows, candidates, recent, ledger, laneReports: research.laneReports, log });
+  let { curated } = await curate({ cfg, profile, windows, candidates, recent, ledger, laneReports: research.laneReports, log });
 
   // 4. Fact-check what was chosen, fold corrections into the pool, and re-curate if anything material moved
   const verification = new Map();
-  let verifyUsage = emptyUsage();
   let changes = [];
   let secondPass = false;
   if (!cfg.skipVerify) {
     const first = await verify({ cfg, windows, curated, candidates, log });
     for (const [id, r] of first.results) verification.set(id, r);
-    verifyUsage = mergeUsage(verifyUsage, first.usage);
     const applied = applyVerification(candidates, first.results);
     candidates = applied.candidates;
     changes = applied.changes;
@@ -98,14 +99,12 @@ async function main() {
       secondPass = true;
       const again = await curate({ cfg, profile, windows, candidates, recent, ledger, laneReports: research.laneReports, previous: curated, corrections: changes, log });
       curated = again.curated;
-      curateUsage = mergeUsage(curateUsage, again.usage);
 
       const fresh = itemsToVerify(curated, candidates).filter((c) => !verification.has(c.id));
       if (fresh.length) {
         log.info(`[verify] second pass introduced ${fresh.length} unchecked item${fresh.length > 1 ? "s" : ""}; checking`);
         const second = await verify({ cfg, windows, curated, candidates, only: fresh, log });
         for (const [id, r] of second.results) verification.set(id, r);
-        verifyUsage = mergeUsage(verifyUsage, second.usage);
         const applied2 = applyVerification(candidates, second.results);
         candidates = applied2.candidates;
         changes = [...changes, ...applied2.changes];
@@ -115,14 +114,14 @@ async function main() {
   }
 
   // 5. Assemble, render
-  const usage = mergeUsage(research.usage, curateUsage, verifyUsage);
+  const { usage, costUsd, byStage } = spendReport();
   const stats = {
     searches: usage.searches,
     fetches: usage.fetches,
     requests: usage.requests,
     inputTokens: usage.input + usage.cacheRead + usage.cacheWrite,
     outputTokens: usage.output,
-    estimatedCostUsd: estimateCost(usage, cfg.models.research),
+    estimatedCostUsd: costUsd,
     candidates: research.candidates.length,
     instagramPosts: instagram.posts.length,
     verification: tally(verification),
@@ -159,7 +158,7 @@ async function main() {
       verification: Object.fromEntries(verification),
       corrections: changes,
     },
-    run: { gate, windows, models: cfg.models, effort: cfg.effort, usage, stats, sentTo: cfg.email.to, generatedAt: issue.generatedAt },
+    run: { gate, windows, models: cfg.models, effort: cfg.effort, usage, byStage, stats, sentTo: cfg.email.to, generatedAt: issue.generatedAt },
   });
   setOutput("sent", "true");
   log.info(`archived to ${path.relative(ROOT, dir)}/`);
@@ -167,5 +166,7 @@ async function main() {
 
 main().catch((err) => {
   log.error(err?.stack ?? String(err));
+  const { costUsd } = spendReport();
+  if (costUsd) log.info(`this attempt spent ~$${costUsd}; the stages that finished are saved, so a rerun today only pays for the rest`);
   process.exitCode = 1;
 });

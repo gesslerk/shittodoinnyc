@@ -21,6 +21,10 @@ on:
         description: "Only test the Instagram scrape: per-handle post counts, no email, no Claude calls (with dry_run: just show the Apify allowance, costs nothing)"
         type: boolean
         default: false
+      fresh:
+        description: "Redo everything, even stages an earlier run today already finished (full price)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -65,6 +69,15 @@ jobs:
 
       - run: npm ci
 
+      - name: Restore work finished by an earlier run
+        # A retry after a failure, or a send after a dry run, reuses the finished stages
+        # instead of paying for them again. See src/reuse.js for what counts as the same work.
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/reuse
+          key: reuse-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: reuse-
+
       - name: Build and send
         id: run
         env:
@@ -78,11 +91,22 @@ jobs:
           RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
           CURATE_MODEL: ${{ vars.CURATE_MODEL }}
           VERIFY_MODEL: ${{ vars.VERIFY_MODEL }}
+          RESEARCH_EFFORT: ${{ vars.RESEARCH_EFFORT }}
+          CURATE_EFFORT: ${{ vars.CURATE_EFFORT }}
+          VERIFY_EFFORT: ${{ vars.VERIFY_EFFORT }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
           LANES: ${{ github.event.inputs.lanes }}
+          FRESH: ${{ github.event.inputs.fresh == 'true' && '1' || '' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         run: node src/index.js
+
+      - name: Save finished work for the next run
+        if: always() && steps.run.outputs.started == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/reuse
+          key: reuse-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload the built email
         if: always() && steps.run.outputs.built == 'true'
