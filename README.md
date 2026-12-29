@@ -42,7 +42,7 @@ Monday 06:00 New York
                                knows what it already recommended
 ```
 
-Model: Claude Opus 5 for every stage, adaptive thinking, structured JSON output, server-side refusal fallbacks enabled (if the API ever declines a request, it is re-run on a fallback model automatically). Set `RESEARCH_MODEL=claude-sonnet-5` to cut the research bill by more than half if that ever matters.
+Model: Claude Opus 5.6 for every stage, adaptive thinking, structured JSON output, server-side refusal fallbacks enabled (if the API ever declines a request, it is re-run on a fallback model automatically). `RESEARCH_MODEL=claude-sonnet-5-6` would halve the per-token price of research, at some risk to quality.
 
 ## Setup
 
@@ -130,7 +130,7 @@ The handle list in `profile/instagram.md` is a starting guess. Fix any handles t
 
 ## Schedule
 
-GitHub Actions cron is best-effort. On the first Monday it fired six hours late, and the original design (run only in the 6am hour) threw the run away. Now the workflow has a slot every 30 minutes from 10:00 to 14:30 UTC on Mondays, which is 6:00 to 10:30am New York in summer and an hour earlier in winter. The first slot GitHub actually honors sends the issue; every later slot finds this week's issue in `archive/` and stops. Whichever slot sends, it is once a week, and a failed attempt leaves no archive entry so the next slot retries.
+GitHub Actions cron is best-effort. On the first Monday it fired six hours late, and the original design (run only in the 6am hour) threw the run away. Now the workflow has a slot every 30 minutes from 10:00 to 14:30 UTC on Mondays, which is 6:00 to 10:30am New York in summer and an hour earlier in winter. The first slot GitHub actually honors sends the issue; every later slot finds this week's issue in `archive/` and stops. Whichever slot sends, it is once a week, and a failed attempt leaves no archive entry so the next slot retries. The retry reuses whatever the failed attempt finished that day.
 
 Manual runs (Actions tab, or `gh workflow run`) always proceed, including a second send in the same week.
 
@@ -138,7 +138,15 @@ GitHub disables scheduled workflows in repos with no commits for 60 days. The we
 
 ## Cost
 
-Per issue, all stages on Claude Opus 5: real runs through November 2026 cost $18 to $23 and took 30 to 45 minutes, dominated by the research lanes reading web pages; the eighth lane and the bigger search budgets added in November push that toward $25. The run log prints the actual number (`~$` on the "built" line) and it is stored in `archive/<date>/run.json`. Levers, cheapest first: `RESEARCH_MODEL=claude-sonnet-5` (about 60% off research), `LANES=music,fights,food` to run fewer lanes, `MAX_SEARCHES_PER_LANE` / `MAX_FETCHES_PER_LANE`, `SKIP_VERIFY=1`.
+Fifteen issues through December 2026 averaged about $19 recorded, all on Claude Opus 5, and took 24 to 46 minutes. Every stage now runs on Opus 5.6, whose prices put the same token usage at about $12. About 80% is the research lanes, and the biggest single line is not writing or searching but re-reading: every step of a lane reads its whole conversation again. So the savings are in fewer steps, not less research:
+
+- **Nothing is paid for twice.** Every finished stage is saved for the day (`src/reuse.js`). A rerun after a failure, or a real send after a dry run, reuses the finished stages and pays only for what is missing. Editing a prompt or the profile, or a new day, asks again. To force a full redo, tick `fresh` on the manual run (or set `FRESH=1`).
+- **Lanes know their budget** and are told to batch lookups and stop when it runs out.
+- **Rechecks are sized to what is being rechecked**, not to a full fact-check.
+
+The run log prints the actual number (`~$` on the "built" line), and `archive/<date>/run.json` has it per stage under `byStage`, failed attempts included (a call cut off mid-way counts only what it had reported by then, so treat that part as a minimum).
+
+Levers that trade quality for money, set as repository variables: `RESEARCH_MODEL`, `CURATE_MODEL`, `VERIFY_MODEL`, and `RESEARCH_EFFORT`, `CURATE_EFFORT`, `VERIFY_EFFORT` (`medium` instead of `high`). Local runs also take `LANES=music,food`, `MAX_SEARCHES_PER_LANE` / `MAX_FETCHES_PER_LANE` and `SKIP_VERIFY=1`.
 
 ## Archive
 

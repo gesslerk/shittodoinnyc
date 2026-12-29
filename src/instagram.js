@@ -16,6 +16,7 @@
  */
 
 import { stripLoneSurrogates } from "./claude.js";
+import { reuseKey, readSaved, save } from "./reuse.js";
 
 const API = "https://api.apify.com/v2";
 
@@ -40,6 +41,25 @@ function normalizePost(item) {
   return { account, url, timestamp, caption, location: item.locationName ?? item.location?.name ?? null, type: item.type ?? item.productType ?? null };
 }
 
+/**
+ * Newest first, without the padding: posts with no caption, pinned posts from outside the
+ * window, and the second copy of a collab post, which comes back once per account.
+ */
+export function tidyPosts(posts, { daysBack, now = Date.now() }) {
+  const oldest = now - (daysBack + 1) * 24 * 60 * 60 * 1000;
+  const seen = new Set();
+  return posts
+    .filter((p) => {
+      if (!p.url || !p.caption) return false;
+      if (p.timestamp && Date.parse(p.timestamp) < oldest) return false;
+      const id = p.url.replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/^.*\/(?:p|reel|tv)\//, "");
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    })
+    .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+}
+
 async function apify(path, { token, method = "GET", body } = {}) {
   const res = await fetch(`${API}${path}`, {
     method,
@@ -55,11 +75,19 @@ async function apify(path, { token, method = "GET", body } = {}) {
  * Returns { posts, ok, error, accounts }. Never throws: an Instagram failure must not
  * stop the rest of the email, so problems are reported and the lane falls back to search.
  */
-export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs = 10000 }) {
+export async function fetchInstagramPosts({ cfg, profile, today = new Date().toISOString().slice(0, 10), log = console, sleepMs = 10000 }) {
   const handles = parseHandles(profile.instagram ?? "");
   const base = { posts: [], ok: false, error: null, accounts: handles.length };
   if (!cfg.apify.token) return { ...base, error: "APIFY_TOKEN not set; Instagram lane will rely on search only" };
   if (!handles.length) return { ...base, error: "profile/instagram.md lists no handles" };
+
+  // Same accounts, same day: the earlier scrape stands, which also lets the lane's answer be reused.
+  const key = reuseKey({ today, handles: handles.map((h) => h.handle), actor: cfg.apify.actor, posts: cfg.apify.postsPerAccount, days: cfg.apify.daysBack });
+  const saved = readSaved("instagram-posts", key);
+  if (saved) {
+    log.info(`[instagram] reusing the ${saved.length} posts scraped earlier today`);
+    return { ...base, posts: saved, ok: true };
+  }
 
   const started = Date.now();
   try {
@@ -93,10 +121,8 @@ export async function fetchInstagramPosts({ cfg, profile, log = console, sleepMs
       items.push(...page);
       if (page.length < 1000) break;
     }
-    const posts = items
-      .map(normalizePost)
-      .filter((p) => p.url && p.caption)
-      .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+    const posts = tidyPosts(items.map(normalizePost), { daysBack: cfg.apify.daysBack });
+    save("instagram-posts", key, posts, { log });
     log.info(`[instagram] ${posts.length} posts from ${new Set(posts.map((p) => p.account)).size} accounts in ${Math.round((Date.now() - started) / 1000)}s`);
     return { ...base, posts, ok: true };
   } catch (err) {
@@ -110,8 +136,9 @@ export function formatPostsForPrompt(posts, { maxCaption = 700 } = {}) {
   return posts
     .map((p) => {
       const when = p.timestamp ? p.timestamp.slice(0, 10) : "date unknown";
-      const chars = Array.from(p.caption); // code points, so an emoji is never split in half
-      const cap = chars.length > maxCaption ? `${chars.slice(0, maxCaption).join("")}…` : p.caption;
+      const caption = p.caption.replace(/(?:\s*#[^\s#]+){3,}\s*$/u, "") || p.caption; // a closing pile of hashtags says nothing
+      const chars = Array.from(caption); // code points, so an emoji is never split in half
+      const cap = chars.length > maxCaption ? `${chars.slice(0, maxCaption).join("")}…` : caption;
       return `@${p.account} · posted ${when}${p.location ? ` · ${p.location}` : ""} · ${p.url}\n${cap}`;
     })
     .join("\n\n");

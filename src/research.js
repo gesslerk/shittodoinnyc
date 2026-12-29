@@ -1,5 +1,5 @@
 import { LANES, CANDIDATES_SCHEMA } from "./lanes.js";
-import { runClaude, webTools, withRetry, mergeUsage, emptyUsage } from "./claude.js";
+import { runClaude, webTools, toolBudgetNote, withRetry, capAfter, mergeUsage, emptyUsage } from "./claude.js";
 import { calendarForMonths } from "./profile.js";
 import { isISODate, fromISO } from "./schedule.js";
 import { parseHandles, formatPostsForPrompt } from "./instagram.js";
@@ -34,11 +34,11 @@ export function buildResearchSystem(profile) {
 /** A source whose note says "search only" blocks or hides its page from the fetcher; search it instead of burning a fetch. */
 export const isSearchOnly = (s) => /\bsearch[- ]only\b/i.test(s?.note ?? "");
 
-export function buildLaneUser({ lane, sources, windows, calendarExcerpt, feedback, instagramPosts = [], instagramHandles = [], ledgerText = "", laneMemory = null }) {
+export function buildLaneUser({ lane, sources, windows, calendarExcerpt, feedback, instagramPosts = [], instagramHandles = [], ledgerText = "", laneMemory = null, budget = { searches: lane.maxSearches, fetches: lane.maxFetches } }) {
   const line = (s) => `- ${s.name}: ${s.url}${s.note ? ` (${s.note})` : ""}`;
   const fetchable = sources.filter((s) => !isSearchOnly(s));
   const searchOnly = sources.filter(isSearchOnly);
-  const trustedFetches = Math.max(4, Math.floor(lane.maxFetches / 2));
+  const trustedFetches = Math.max(4, Math.floor(budget.fetches / 2));
   const sourceLines = fetchable.length ? fetchable.map(line).join("\n") : "- (no trusted sources listed for this lane; rely on search)";
   const searchOnlyBlock = searchOnly.length
     ? ["# SEARCH-ONLY SOURCES (these block or hide their pages from the fetcher; do not fetch them, search them with site:<domain>)", searchOnly.map(line).join("\n"), ""].join("\n")
@@ -85,6 +85,8 @@ export function buildLaneUser({ lane, sources, windows, calendarExcerpt, feedbac
     lane.hints.map((h) => `- ${h}`).join("\n"),
     "",
     feedback ? `# RECENT FEEDBACK FROM THE READER\n${feedback}\n` : "",
+    toolBudgetNote(budget),
+    "",
     "# OUTPUT",
     "Return JSON matching the schema: a candidates array plus notes. Aim for 10 to 25 candidates for this lane, across both windows, with the anytime places included when they are genuinely new or special. Put the most exciting, best-verified items first.",
   ].join("\n");
@@ -163,6 +165,10 @@ export function flagDateConflicts(list) {
 }
 
 export async function runLane({ lane, cfg, profile, windows, instagramPosts, ledgerText = "", laneMemory = null, log }) {
+  const budget = {
+    searches: Math.min(lane.maxSearches, cfg.limits.searchesPerLane * 2),
+    fetches: Math.min(lane.maxFetches, cfg.limits.fetchesPerLane * 2),
+  };
   const system = buildResearchSystem(profile);
   const user = buildLaneUser({
     lane,
@@ -174,20 +180,19 @@ export async function runLane({ lane, cfg, profile, windows, instagramPosts, led
     instagramHandles: parseHandles(profile.instagram ?? ""),
     ledgerText,
     laneMemory,
+    budget,
   });
   const started = Date.now();
   const result = await withRetry(
-    () =>
+    (_attempt, lastErr) =>
       runClaude({
         model: cfg.models.research,
         system,
         messages: [{ role: "user", content: user }],
-        tools: webTools({
-          searches: Math.min(lane.maxSearches, cfg.limits.searchesPerLane * 2),
-          fetches: Math.min(lane.maxFetches, cfg.limits.fetchesPerLane * 2),
-        }),
+        tools: webTools(budget),
         outputSchema: CANDIDATES_SCHEMA,
-        maxTokens: 24000,
+        // Only a ceiling, not a target. Hitting it throws away a whole lane of paid research, so leave room.
+        maxTokens: capAfter(48000, lastErr),
         effort: cfg.effort.research,
         timeoutMs: cfg.timeouts.laneMs,
         label: `research:${lane.id}`,

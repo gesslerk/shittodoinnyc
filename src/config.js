@@ -11,7 +11,7 @@ const int = (v, fallback) => (Number.isFinite(Number(v)) && String(v).trim() !==
  * Secrets never get logged; see index.js for what is printed.
  */
 export function loadConfig(env = process.env) {
-  const model = env.MODEL || "claude-opus-5";
+  const model = env.MODEL || "claude-opus-5-6";
   return {
     models: {
       research: env.RESEARCH_MODEL || model,
