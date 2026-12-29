@@ -71,6 +71,9 @@ async function main() {
   // 2. Research lanes in parallel
   const research = await runResearch({ cfg, profile, windows, instagramPosts: instagramPromise.then((r) => r.posts), ledgerText, laneMemory, log });
   const instagram = await instagramPromise;
+  // Saved before anything downstream can fail; the workflow uploads it if the email never gets built.
+  writeOut({ "research.json": JSON.stringify({ windows, ...research }, null, 2) });
+  setOutput("researched", "true");
   if (!research.candidates.length) throw new Error("research produced zero usable candidates; nothing to send");
 
   // 3. Curate

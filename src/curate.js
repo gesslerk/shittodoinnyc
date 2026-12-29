@@ -1,4 +1,4 @@
-import { runClaude, withRetry } from "./claude.js";
+import { runClaude, withRetry, capAfter } from "./claude.js";
 import { repeatLedger, formatLedger, radarRuns, normVenue } from "./archive.js";
 import { calendarForMonths } from "./profile.js";
 import { weekdayOf, formatShort } from "./schedule.js";
@@ -264,13 +264,13 @@ export async function curate({ cfg, profile, windows, candidates, recent, laneRe
   const system = buildCuratorSystem(profile, windows);
   const user = buildCuratorUser({ candidates, windows, recent, laneReports, previous, corrections, ledger: effectiveLedger });
   const result = await withRetry(
-    () =>
+    (_attempt, lastErr) =>
       runClaude({
         model: cfg.models.curate,
         system,
         messages: [{ role: "user", content: user }],
         outputSchema: CURATION_SCHEMA,
-        maxTokens: 16000,
+        maxTokens: capAfter(32000, lastErr),
         effort: cfg.effort.curate,
         timeoutMs: cfg.timeouts.curateMs,
         label: previous ? "curate:second-pass" : "curate",

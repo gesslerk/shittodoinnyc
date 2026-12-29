@@ -1,4 +1,4 @@
-import { runClaude, webTools, withRetry } from "./claude.js";
+import { runClaude, webTools, withRetry, capAfter } from "./claude.js";
 import { isISODate } from "./schedule.js";
 
 const nullableString = { anyOf: [{ type: "string" }, { type: "null" }] };
@@ -139,14 +139,14 @@ export async function verify({ cfg, windows, curated, candidates, only = null, l
   const items = only ?? itemsToVerify(curated, candidates);
   if (!items.length) return { results: new Map(), usage: null, servedBy: null };
   const result = await withRetry(
-    () =>
+    (_attempt, lastErr) =>
       runClaude({
         model: cfg.models.verify,
         system: VERIFY_SYSTEM,
         messages: [{ role: "user", content: buildVerifyUser(items, windows) }],
         tools: webTools({ searches: cfg.limits.verifySearches, fetches: Math.max(items.length + 4, cfg.limits.verifyFetches) }),
         outputSchema: VERIFY_SCHEMA,
-        maxTokens: 16000,
+        maxTokens: capAfter(16000, lastErr),
         effort: cfg.effort.verify,
         timeoutMs: cfg.timeouts.verifyMs,
         label: "verify",

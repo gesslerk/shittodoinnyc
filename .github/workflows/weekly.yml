@@ -28,7 +28,7 @@ concurrency:
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -69,6 +69,14 @@ jobs:
         with:
           name: email-${{ steps.run.outputs.week_of }}
           path: out/
+          retention-days: 30
+
+      - name: Save the research from a failed run
+        if: always() && steps.run.outcome != 'success' && steps.run.outputs.built != 'true' && steps.run.outputs.researched == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-${{ steps.run.outputs.week_of }}
+          path: out/research.json
           retention-days: 30
 
       - name: Commit the archive

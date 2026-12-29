@@ -17,6 +17,17 @@ const SEARCH_PRICE_PER_1000 = 10;
 
 export class TimeoutError extends Error {}
 
+/** The model ran out of output tokens. The cap covers thinking as well as the visible answer. */
+export class MaxTokensError extends Error {
+  constructor(label, maxTokens) {
+    super(`[${label}] hit max_tokens=${maxTokens}`);
+    this.maxTokens = maxTokens;
+  }
+}
+
+/** Output cap for this attempt: half again as much room if the last attempt ran out, else the base. */
+export const capAfter = (base, lastErr) => (lastErr instanceof MaxTokensError ? Math.round(lastErr.maxTokens * 1.5) : base);
+
 /**
  * Remove unpaired UTF-16 surrogates. A caption cut in the middle of an emoji leaves a lone
  * half, and the API rejects the whole request body as invalid JSON ("no low surrogate").
@@ -159,7 +170,7 @@ export async function runClaude({
       throw new Error(`[${label}] request refused (${msg.stop_details?.category ?? "no category"})`);
     }
     if (msg.stop_reason === "max_tokens") {
-      throw new Error(`[${label}] hit max_tokens=${maxTokens}; raise it`);
+      throw new MaxTokensError(label, maxTokens);
     }
 
     const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
@@ -180,12 +191,15 @@ export function parseJSON(text, label = "json") {
   throw new Error(`[${label}] could not parse JSON from model output (${text.length} chars)`);
 }
 
-/** Retry transient failures (network, 429, 5xx). Never retries 400/401/403. */
+/**
+ * Retry transient failures (network, 429, 5xx). Never retries 400/401/403.
+ * fn receives the attempt number and the previous error, so a retry can adapt (see capAfter).
+ */
 export async function withRetry(fn, { attempts = 2, label = "task", log = console, delayMs = 8000 } = {}) {
   let lastErr;
   for (let i = 1; i <= attempts; i++) {
     try {
-      return await fn(i);
+      return await fn(i, lastErr);
     } catch (err) {
       lastErr = err;
       const permanent =
