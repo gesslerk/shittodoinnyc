@@ -1,4 +1,4 @@
-import { runClaude, webTools, withRetry, capAfter } from "./claude.js";
+import { runClaude, webTools, toolBudgetNote, withRetry, capAfter } from "./claude.js";
 import { isISODate } from "./schedule.js";
 
 const nullableString = { anyOf: [{ type: "string" }, { type: "null" }] };
@@ -47,7 +47,13 @@ Standards:
 - "contradicted" means the reader would waste a trip or money: cancelled, already happened, wrong city, sold out with no resale, or the page is for something else.
 - Never mark something confirmed that you did not actually read.`;
 
-export function buildVerifyUser(items, windows) {
+/** Room for one page per item plus a few second looks. A two-item recheck does not get a full run's budget. */
+export const verifyBudget = (count, limits) => ({
+  searches: Math.min(limits.verifySearches, count + 2),
+  fetches: Math.max(count, Math.min(limits.verifyFetches, count + 4)),
+});
+
+export function buildVerifyUser(items, windows, budget) {
   const lines = items.map((c) =>
     [
       `[${c.id}] ${c.title}`,
@@ -62,6 +68,8 @@ export function buildVerifyUser(items, windows) {
     `Check these ${items.length} items:`,
     "",
     lines.join("\n\n"),
+    "",
+    toolBudgetNote(budget),
     "",
     "Return JSON matching the schema with exactly one result per id.",
   ].join("\n");
@@ -138,15 +146,16 @@ export function applyVerification(candidates, results) {
 export async function verify({ cfg, windows, curated, candidates, only = null, log = console }) {
   const items = only ?? itemsToVerify(curated, candidates);
   if (!items.length) return { results: new Map(), usage: null, servedBy: null };
+  const budget = verifyBudget(items.length, cfg.limits);
   const result = await withRetry(
     (_attempt, lastErr) =>
       runClaude({
         model: cfg.models.verify,
         system: VERIFY_SYSTEM,
-        messages: [{ role: "user", content: buildVerifyUser(items, windows) }],
-        tools: webTools({ searches: cfg.limits.verifySearches, fetches: Math.max(items.length + 4, cfg.limits.verifyFetches) }),
+        messages: [{ role: "user", content: buildVerifyUser(items, windows, budget) }],
+        tools: webTools(budget),
         outputSchema: VERIFY_SCHEMA,
-        maxTokens: capAfter(16000, lastErr),
+        maxTokens: capAfter(32000, lastErr),
         effort: cfg.effort.verify,
         timeoutMs: cfg.timeouts.verifyMs,
         label: "verify",

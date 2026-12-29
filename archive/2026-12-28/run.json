@@ -1,0 +1,71 @@
+{
+  "gate": {
+    "run": true,
+    "reason": "FORCE is set (Mon 20:44 New York time)"
+  },
+  "windows": {
+    "today": "2026-12-28",
+    "todayLabel": "December 28, 2026",
+    "thisWindow": {
+      "start": "2026-12-28",
+      "end": "2027-01-03"
+    },
+    "radar": {
+      "start": "2027-01-04",
+      "end": "2027-02-14"
+    },
+    "days": [
+      "Mon Dec 28 (2026-12-28)",
+      "Tue Dec 29 (2026-12-29)",
+      "Wed Dec 30 (2026-12-30)",
+      "Thu Dec 31 (2026-12-31)",
+      "Fri Jan 1 (2027-01-01)",
+      "Sat Jan 2 (2027-01-02)",
+      "Sun Jan 3 (2027-01-03)"
+    ],
+    "months": [
+      "December",
+      "January",
+      "February"
+    ],
+    "weekOfLabel": "Week of Dec 28, 2026"
+  },
+  "models": {
+    "research": "claude-opus-5",
+    "curate": "claude-opus-5",
+    "verify": "claude-opus-5"
+  },
+  "effort": {
+    "research": "high",
+    "curate": "high",
+    "verify": "high"
+  },
+  "usage": {
+    "input": 145839,
+    "output": 241355,
+    "cacheRead": 19409370,
+    "cacheWrite": 813749,
+    "searches": 125,
+    "fetches": 118,
+    "requests": 10
+  },
+  "stats": {
+    "searches": 125,
+    "fetches": 118,
+    "requests": 10,
+    "inputTokens": 20368958,
+    "outputTokens": 241355,
+    "estimatedCostUsd": 22.8,
+    "candidates": 109,
+    "instagramPosts": 385,
+    "verification": {
+      "confirmed": 10,
+      "corrected": 8
+    },
+    "corrections": 8,
+    "secondPass": false,
+    "durationSec": 1761
+  },
+  "sentTo": "gesslerk@gmail.com",
+  "generatedAt": "2026-12-29T02:13:50.527Z"
+}
